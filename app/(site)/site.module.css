@@ -1,7 +1,5 @@
 /* Shared shell and building blocks for the public pages. */
 .page {
-  /* Set here, not in tokens.css: the font is only loaded for these pages. */
-  --font-editorial: var(--font-newsreader), Georgia, serif;
   min-height: 100vh;
   background: var(--color-paper);
   color: var(--color-ink);

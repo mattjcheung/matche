@@ -1,17 +1,10 @@
 import type { Metadata } from "next";
-import { Newsreader } from "next/font/google";
 import Link from "next/link";
 import { Show } from "@clerk/nextjs";
 import { ButtonLink, LogoMark } from "@/components";
+import { editorial } from "../_fonts/editorial";
 import { SiteNav } from "./SiteNav";
 import styles from "./site.module.css";
-
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  weight: "variable",
-  axes: ["opsz"],
-  variable: "--font-newsreader",
-});
 
 export const metadata: Metadata = {
   description:
@@ -21,7 +14,7 @@ export const metadata: Metadata = {
 /** Shell for the public pages. No account data is read here. */
 export default function SiteLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className={`${styles.page} ${newsreader.variable}`}>
+    <div className={`${styles.page} ${editorial.variable}`}>
       <SiteNav
         brand={
           <Link href="/" className={styles.brand} aria-label="Matche home">

@@ -12,6 +12,10 @@
   opacity: 1;
 }
 
+.ready.subtle {
+  opacity: 0.45;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .canvas {
     transition: none;

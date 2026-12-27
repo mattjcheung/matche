@@ -8,9 +8,10 @@ import styles from "./ContinentScene.module.css";
 /**
  * Floating 3D continents behind a hero. Place it as the first child of a
  * positioned section. Purely decorative: if WebGL isn't available the section
- * simply shows without it. Three.js is only downloaded once this mounts.
+ * simply shows without it. `subtle` fades it back behind working pages. Mark any
+ * card on top with `data-scene-cover` so continents can't be grabbed through it. Three.js is only downloaded once this mounts.
  */
-export function ContinentScene({ name }: { name: SceneName }) {
+export function ContinentScene({ name, subtle }: { name: SceneName; subtle?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
 
@@ -36,5 +37,5 @@ export function ContinentScene({ name }: { name: SceneName }) {
     };
   }, [name]);
 
-  return <canvas ref={ref} aria-hidden="true" className={cx(styles.canvas, ready && styles.ready)} />;
+  return <canvas ref={ref} aria-hidden="true" className={cx(styles.canvas, ready && styles.ready, subtle && styles.subtle)} />;
 }

@@ -17,7 +17,7 @@ export default function ContactPage() {
         Say hello
       </h1>
       <p className={site.heroLede}>A question, an idea or a trip gone sideways: we’d like to hear about it.</p>
-      <div className={styles.card}>
+      <div className={styles.card} data-scene-cover>
         <ContactForm />
       </div>
     </section>

@@ -33,7 +33,7 @@ export interface SceneLayout {
   routes: ReadonlyArray<readonly [number, number]>;
 }
 
-export type SceneName = "home" | "howItWorks" | "about" | "contact";
+export type SceneName = "home" | "howItWorks" | "about" | "contact" | "auth";
 
 export const LAYOUTS: Record<SceneName, SceneLayout> = {
   home: {
@@ -86,4 +86,18 @@ export const LAYOUTS: Record<SceneName, SceneLayout> = {
     ],
     routes: [[1, 0]],
   },
+  auth: {
+    wide: [
+      { id: "southAmerica", x: -0.98, y: 0.3, size: 0.54, tilt: [-0.15, 0.5, -0.06] },
+      { id: "africa", x: 1, y: -0.35, z: 0.2, size: 0.62, tilt: [-0.2, -0.45, 0.08] },
+      { id: "australia", x: -0.56, y: -0.84, z: -0.4, size: 0.24, tilt: [-0.35, 0.3, 0.05] },
+      { id: "northAmerica", x: 0.62, y: 0.88, z: -0.6, size: 0.26, tilt: [0.35, -0.3, 0.05] },
+    ],
+    tall: [
+      { id: "southAmerica", x: 0.84, y: 0.78, size: 0.44, tilt: [-0.15, -0.5, 0.08] },
+      { id: "africa", x: -0.8, y: -0.84, size: 0.5, tilt: [-0.2, 0.45, 0.08] },
+    ],
+    routes: [[0, 1]],
+  },
 };
+

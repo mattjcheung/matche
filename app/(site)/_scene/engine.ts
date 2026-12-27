@@ -294,9 +294,12 @@ export function startScene(canvas: HTMLCanvasElement, host: HTMLElement, name: S
     return hit ? (bodies.find((b) => b.slabs.includes(hit.object as THREE.Mesh)) ?? null) : null;
   }
 
+  const covered = (e: PointerEvent) => (e.target as Element).closest("[data-scene-cover]") !== null;
+
   function onMove(e: PointerEvent) {
     aim(e);
     if (e.pointerType === "mouse") pointer.copy(ndc);
+    if (!dragging && covered(e)) ndc.set(9, 9); // nothing to hover under a card
     if (dragging) {
       dragging.velocity.set((e.clientY - last.y) * 0.008, (e.clientX - last.x) * 0.008);
       dragging.spin.add(dragging.velocity);
@@ -305,7 +308,7 @@ export function startScene(canvas: HTMLCanvasElement, host: HTMLElement, name: S
   }
 
   function onDown(e: PointerEvent) {
-    if (e.button !== 0 || (e.target as Element).closest("a, button, input, textarea, select, label, p, h1, h2")) return;
+    if (e.button !== 0 || covered(e) || (e.target as Element).closest("a, button, input, textarea, select, label, p, h1, h2")) return;
     aim(e);
     dragging = pickBody();
     if (!dragging) return;
