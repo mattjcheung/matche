@@ -1,7 +1,8 @@
 import { Newsreader } from "next/font/google";
 
 /**
- * Serif headline font for the public and sign-in pages. Put
+ * Serif for large headlines on the public and sign-in pages; headings inside
+ * cards use the bolder `--font-display`. Put
  * `editorial.variable` on a wrapper, then use `var(--font-editorial)` inside it.
  */
 export const editorial = Newsreader({

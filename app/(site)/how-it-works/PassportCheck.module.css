@@ -22,11 +22,11 @@
 }
 
 .intro h3 {
-  font-family: var(--font-editorial);
-  font-weight: 360;
-  font-size: clamp(30px, 3.4vw, 44px);
-  letter-spacing: -0.03em;
-  line-height: 1.05;
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  font-size: clamp(26px, 2.8vw, 36px);
+  letter-spacing: var(--tracking-snug);
+  line-height: 1.1;
 }
 
 .intro p {
@@ -52,9 +52,9 @@
 }
 
 .trip strong {
-  font-family: var(--font-editorial);
-  font-weight: 400;
-  font-size: var(--text-34);
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  font-size: var(--text-30);
   letter-spacing: var(--tracking-snug);
   color: var(--color-ink);
 }

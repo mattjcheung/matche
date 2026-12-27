@@ -41,9 +41,9 @@
 }
 
 .gap h3 {
-  font-family: var(--font-editorial);
-  font-weight: 400;
-  font-size: var(--text-26);
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  font-size: var(--text-22);
   letter-spacing: var(--tracking-snug);
   line-height: 1.15;
 }
