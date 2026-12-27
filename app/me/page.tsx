@@ -51,6 +51,11 @@ export default async function MePage() {
   const laps = Math.floor((stats.distance_km / EARTH_CIRCUMFERENCE_KM) * 10) / 10;
   const firstYear = years[0]?.year;
   const lastYear = years[years.length - 1]?.year;
+  const byline = [
+    profile.handle && `@${profile.handle}`,
+    user.home_city && `${user.home_city}-based`,
+    joinedYear && `on Matche since ${joinedYear}`,
+  ].filter(Boolean);
 
   return (
     <div className={styles.page}>
@@ -76,9 +81,7 @@ export default async function MePage() {
                   <h1 id="me-h" className={styles.name}>
                     {user.name}
                   </h1>
-                  <p className={styles.handle}>
-                    @{profile.handle} · {user.home_city}-based · on Matche since {joinedYear}
-                  </p>
+                  {byline.length > 0 && <p className={styles.handle}>{byline.join(" · ")}</p>}
                 </div>
                 <div className={styles.heroActions}>
                   <PublicToggle />
@@ -93,7 +96,7 @@ export default async function MePage() {
               <div className={styles.aboutRow}>
                 <div className={styles.about}>
                   <p className={styles.eyebrow}>About me</p>
-                  <p className={styles.aboutText}>{profile.about}</p>
+                  <p className={styles.aboutText}>{profile.about || "Nothing here yet."}</p>
                   <div className={styles.tags}>
                     {profile.style_tags.map((t) => (
                       <span key={t} className={styles.styleTag}>
@@ -109,10 +112,12 @@ export default async function MePage() {
                       <dd className={styles.factValue}>{f.value}</dd>
                     </div>
                   ))}
-                  <div className={cx(styles.fact, styles.factAsk)}>
-                    <dt className={styles.factLabel}>Ask me about</dt>
-                    <dd className={styles.factValue}>{profile.ask_me_about.join(" · ")}</dd>
-                  </div>
+                  {profile.ask_me_about.length > 0 && (
+                    <div className={cx(styles.fact, styles.factAsk)}>
+                      <dt className={styles.factLabel}>Ask me about</dt>
+                      <dd className={styles.factValue}>{profile.ask_me_about.join(" · ")}</dd>
+                    </div>
+                  )}
                 </dl>
               </div>
             </div>
@@ -162,18 +167,19 @@ export default async function MePage() {
               </div>
               <div className={cx(styles.stat, styles.statSurface)}>
                 <p className={styles.personalityEyebrow}>Travel personality</p>
-                <p className={styles.personality}>{stats.personality}</p>
-                <p className={styles.personalityNote}>{stats.personality_note}</p>
+                <p className={styles.personality}>{stats.personality || "Still to come"}</p>
+                <p className={styles.personalityNote}>{stats.personality_note || "Log a few trips and journal entries first."}</p>
               </div>
             </div>
 
             <div className={styles.chartRow}>
               <div className={cx(styles.panel, styles.chartPanel)}>
                 <p className={styles.panelTitle}>Nights away per year</p>
+                {years.length === 0 && <p className={styles.asideNote}>No trips logged yet.</p>}
                 <div
                   className={styles.chart}
                   role="img"
-                  aria-label={`Nights away per year, ${firstYear} to ${lastYear}`}
+                  aria-label={years.length ? `Nights away per year, ${firstYear} to ${lastYear}` : "No nights away logged yet"}
                 >
                   {years.map((y) => (
                     <div key={y.year} className={styles.barCol}>
@@ -189,6 +195,7 @@ export default async function MePage() {
               </div>
               <div className={cx(styles.panel, styles.factsPanel)}>
                 <p className={styles.panelTitle}>Fun facts</p>
+                {stats.fun_facts.length === 0 && <p className={styles.asideNote}>These appear as you travel.</p>}
                 {stats.fun_facts.map((f) => (
                   <p key={f.label} className={styles.funFact}>
                     <strong>{f.label}:</strong> {f.value}
@@ -249,14 +256,16 @@ export default async function MePage() {
                     </li>
                   ))}
                 </ul>
-                <p className={styles.asideNote}>Friends can see this and suggest tips.</p>
+                <p className={styles.asideNote}>
+                  {profile.bucket_list.length ? "Friends can see this and suggest tips." : "Nothing on the list yet."}
+                </p>
               </section>
 
               <section aria-labelledby="give-h" className={styles.giving}>
                 <h2 id="give-h" className={styles.asideTitle}>
                   Giving back
                 </h2>
-                <p className={styles.givingText}>{profile.giving_back}</p>
+                <p className={styles.givingText}>{profile.giving_back || "No volunteering days logged yet."}</p>
                 <Link href="/friends" className={styles.givingLink}>
                   Find something on your next trip →
                 </Link>

@@ -26,6 +26,13 @@ export function parseISODate(d: ISODate): Date {
   return new Date(Date.UTC(y, m - 1, day));
 }
 
+/** True for a real calendar date written as `YYYY-MM-DD`. */
+export function isISODate(d: unknown): d is ISODate {
+  if (typeof d !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+  const dt = parseISODate(d);
+  return !Number.isNaN(dt.getTime()) && dt.toISOString().slice(0, 10) === d;
+}
+
 /** "2027-03-29" → "29 Mar". */
 export function formatDayMonth(d: ISODate): string {
   const dt = parseISODate(d);

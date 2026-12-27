@@ -22,7 +22,7 @@ export function EntryComposer({ companions, tripId, date, place }: { companions:
   function save() {
     setError(null);
     startSave(async () => {
-      const res = await addJournalEntry({ tripId, body: text, visibility, date, place });
+      const res = await addJournalEntry({ tripId, body: text, visibility, date, place, localTime: new Date().toTimeString().slice(0, 5) });
       if (!res.ok) return setError(res.error);
       setPosted(true);
       setText("");
@@ -45,7 +45,7 @@ export function EntryComposer({ companions, tripId, date, place }: { companions:
           setText(e.target.value);
           setPosted(false);
         }}
-        placeholder="What happened today?"
+        placeholder="What happened?"
         className={styles.textarea}
       />
       <div className={styles.mediaRow}>

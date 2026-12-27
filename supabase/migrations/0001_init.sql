@@ -622,8 +622,38 @@ begin
   return true;
 end $$;
 
+-- Friendships are stored once per direction. Accepting a request makes it mutual;
+-- there is no update policy, so this function is the only way to accept.
+create unique index if not exists friendships_pair on public.friendships (user_id, friend_id);
+
+create or replace function public.accept_friend_request(request_id text) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare sender text;
+begin
+  update friendships set status = 'accepted', created_at = now()
+    where id = request_id and friend_id = public.me() and user_id <> friend_id and status = 'pending'
+    returning user_id into sender;
+  if sender is null then return false; end if;
+  insert into friendships (id, user_id, friend_id, status, created_at)
+    values ('fr_' || replace(gen_random_uuid()::text, '-', ''), public.me(), sender, 'accepted', now())
+    on conflict (user_id, friend_id) do update set status = 'accepted', created_at = now();
+  return true;
+end $$;
+
+-- Ending a friendship removes the other direction too.
+create or replace function public.end_friendship() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from friendships where user_id = old.friend_id and friend_id = old.user_id and status = 'accepted';
+  return null;
+end $$;
+
+create or replace trigger friendships_end after delete on public.friendships
+  for each row when (old.status = 'accepted') execute function public.end_friendship();
+
 grant execute on function public.me(), public.is_trip_member(text), public.owns_trip(text),
-  public.can_see_trip(text), public.claim_demo_account() to authenticated;
+  public.can_see_trip(text), public.claim_demo_account(),
+  public.accept_friend_request(text) to authenticated;
 
 -- Table access for signed-in users. Some projects don't auto-grant new
 -- tables; row-level security above still decides which rows they see.
@@ -637,7 +667,8 @@ create policy "Users insert their own profile" on public.users for insert to aut
 create policy "Users update their own profile" on public.users for update to authenticated using (id = public.me()) with check (id = public.me());
 alter table public.friendships enable row level security;
 create policy "See your own friendships" on public.friendships for select to authenticated using (user_id = public.me() or friend_id = public.me());
-create policy "Manage your own friendships" on public.friendships for all to authenticated using (user_id = public.me()) with check (user_id = public.me());
+create policy "Send friend requests" on public.friendships for insert to authenticated with check (user_id = public.me() and status = 'pending');
+create policy "Either person ends a friendship" on public.friendships for delete to authenticated using (user_id = public.me() or friend_id = public.me());
 alter table public.trips enable row level security;
 create policy "See trips you are on or your friends own" on public.trips for select to authenticated using (public.can_see_trip(id));
 create policy "Create your own trips" on public.trips for insert to authenticated with check (owner_id = public.me());
@@ -645,7 +676,7 @@ create policy "Owners update trips" on public.trips for update to authenticated 
 create policy "Owners delete trips" on public.trips for delete to authenticated using (owner_id = public.me());
 alter table public.trip_members enable row level security;
 create policy "See members of visible trips" on public.trip_members for select to authenticated using (public.can_see_trip(trip_id));
-create policy "Owners add members, people add themselves" on public.trip_members for insert to authenticated with check (user_id = public.me() or public.owns_trip(trip_id));
+create policy "Owners add members" on public.trip_members for insert to authenticated with check (public.owns_trip(trip_id));
 create policy "Owners remove members, people leave" on public.trip_members for delete to authenticated using (user_id = public.me() or public.owns_trip(trip_id));
 alter table public.trip_locations enable row level security;
 create policy "See locations of visible trips" on public.trip_locations for select to authenticated using (public.can_see_trip(trip_id));

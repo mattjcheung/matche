@@ -42,7 +42,11 @@ export function NewTripWizard({ options }: { options: NewTripOptions }) {
   const [tripStyles, setTripStyles] = useState<string[]>([]);
   const [budget, setBudget] = useState<TripBudget>(options.defaultBudget);
 
-  const canNext = step !== 1 || dests.length > 0;
+  const dateError =
+    dateMode !== "exact" ? "" : !start || !end ? "Add both dates, or choose Flexible." : start > end ? "Your return date is before you leave." : "";
+  const canNext = step === 1 ? dests.length > 0 : step === 2 ? !dateError : true;
+  /** Steps already passed are always open; later ones need valid places and dates. */
+  const canOpen = (n: number) => n < step || (canNext && (n <= 2 || !dateError));
   const friendName = (id: string) => options.friends.find((f) => f.id === id)?.name ?? id;
   const friendNames = friends.map(friendName);
 
@@ -105,7 +109,7 @@ export function NewTripWizard({ options }: { options: NewTripOptions }) {
     { label: "Spending", value: budget, empty: "" },
   ];
 
-  const hint = !canNext ? "Add at least one place to continue." : step === 4 ? "You can edit everything once the trip is created." : "";
+  const hint = !canNext ? (step === 1 ? "Add at least one place to continue." : dateError) : step === 4 ? "You can edit everything once the trip is created." : "";
 
   return (
     <>
@@ -123,7 +127,7 @@ export function NewTripWizard({ options }: { options: NewTripOptions }) {
                 data-state={state}
                 aria-current={n === step ? "step" : undefined}
                 onClick={() => {
-                  if (n < step || canNext) setStep(n);
+                  if (canOpen(n)) setStep(n);
                 }}
               >
                 <span className={styles.stepNum} aria-hidden={state === "done" ? true : undefined}>

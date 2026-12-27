@@ -3,6 +3,7 @@
 import { auth } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { isISODate } from "@/lib/format";
 import { createServerSupabase } from "@/lib/supabase/server";
 import type { PostKind, TripBudget, TripDateMode } from "@/lib/data/types";
 import type { JournalVisibility } from "@/lib/data/types.ontrip";
@@ -76,7 +77,11 @@ const slugify = (s: string) =>
 export async function createTrip(input: CreateTripInput) {
   const places = input.places.map((p) => p.trim()).filter(Boolean).slice(0, 20);
   if (places.length === 0) return { ok: false as const, error: "Add at least one place." };
-  const dated = input.dateMode === "exact" && input.start && input.end && input.start <= input.end;
+  const dated = input.dateMode === "exact";
+  if (dated) {
+    if (!isISODate(input.start) || !isISODate(input.end)) return { ok: false as const, error: "Add both a leave and a return date." };
+    if (input.start > input.end) return { ok: false as const, error: "Your return date is before you leave." };
+  }
   const { userId, sb } = await session();
 
   const id = newId("trip");
@@ -89,7 +94,7 @@ export async function createTrip(input: CreateTripInput) {
     owner_id: userId,
     name: (input.name || places.join(" & ")).slice(0, 120),
     stage: "planning",
-    date_mode: dated ? "exact" : input.dateMode === "exact" ? "flex" : input.dateMode,
+    date_mode: input.dateMode,
     start_date: dated ? input.start : null,
     end_date: dated ? input.end : null,
     when_label: input.whenLabel || (input.dateMode === "none" ? "Someday" : "Dates TBC"),
@@ -116,23 +121,23 @@ export async function createTrip(input: CreateTripInput) {
 
 /* ---------------------------------------------------------------- journal */
 
-export async function addJournalEntry(input: { tripId: string; body: string; visibility: JournalVisibility; date: string; place: string }) {
+export async function addJournalEntry(input: { tripId: string; body: string; visibility: JournalVisibility; date: string; place: string; localTime: string }) {
   const body = input.body.trim();
   if (!body) return { ok: false as const, error: "Write something first." };
+  if (!isISODate(input.date) || !/^\d{2}:\d{2}$/.test(input.localTime)) return { ok: false as const, error: "Couldn’t tell what day this is for. Refresh and try again." };
   const { userId, sb } = await session();
-  const now = new Date();
   const { error } = await sb.from("journal_entries").insert({
     id: newId("je"),
     trip_id: input.tripId,
     author_id: userId,
     entry_date: input.date,
-    local_time: now.toTimeString().slice(0, 5),
+    local_time: input.localTime,
     place: input.place,
     body,
     visibility: input.visibility === "private" ? "private" : "group",
     like_count: 0,
     reply_count: 0,
-    created_at: now.toISOString(),
+    created_at: new Date().toISOString(),
   });
   if (error) return { ok: false as const, error: error.message };
   revalidatePath("/journal");

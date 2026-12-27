@@ -2,6 +2,7 @@ import type { Post, PostKind, PostMedia, Trip } from "../types";
 import { getNextTrip, getTripMembers, listMyTrips, daysUntilTrip, tripDatesLabel, STAGE_LABEL, STAGE_TONE } from "./trips";
 import { countTodosDueSoon } from "./ontrip";
 import { db, me, getUser } from "../db";
+import { nowFor } from "../clock";
 
 /* ------------------------------------------------------------------------ */
 /* View models – plain serialisable objects handed to client components.     */
@@ -37,10 +38,10 @@ function person(id: string): PersonVM {
   return { id: u.id, name: u.short_name, initials: u.initials, tone: u.tone, fg: u.tone_fg };
 }
 
-/** Relative time against the mock "now" (APP_TODAY evening). */
-const NOW = Date.parse("2026-11-09T19:00:00Z");
+/** "5 min ago", "Yesterday", "3 days ago". */
 export function relativeTime(iso: string): string {
-  const mins = Math.round((NOW - Date.parse(iso)) / 60000);
+  const at = Date.parse(iso);
+  const mins = Math.round((nowFor(at) - at) / 60000);
   if (mins < 1) return "Just now";
   if (mins < 60) return `${mins} min ago`;
   const hours = Math.round(mins / 60);

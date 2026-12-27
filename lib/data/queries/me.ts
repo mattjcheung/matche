@@ -14,20 +14,51 @@ import { APP_TODAY } from "../clock";
 export interface MyProfile {
   user: User;
   profile: UserProfile;
-  /** Year the user joined Matche. */
-  joinedYear: number;
+  /** Year the user joined Matche; null until they have a `user_profiles` row. */
+  joinedYear: number | null;
 }
 
+/** New accounts have no `user_profiles` row yet, so they get an empty profile. */
 export function getProfile(userId: string = me()): MyProfile {
   const profile = db().userProfiles.find((p) => p.user_id === userId);
-  if (!profile) throw new Error(`No profile for ${userId}`);
-  return { user: getUser(userId), profile, joinedYear: Number(profile.created_at.slice(0, 4)) };
+  const user = getUser(userId);
+  if (!profile) {
+    return {
+      user,
+      profile: {
+        user_id: userId,
+        handle: "",
+        hero_tone: user.tone,
+        about: "",
+        style_tags: [],
+        facts: [],
+        ask_me_about: [],
+        bucket_list: [],
+        giving_back: "",
+        notes_public: false,
+        created_at: "",
+      },
+      joinedYear: null,
+    };
+  }
+  return { user, profile, joinedYear: Number(profile.created_at.slice(0, 4)) };
 }
 
+/** Zeroed until stats have been computed for the user. */
 export function getTravelStats(userId: string = me()): UserTravelStats {
-  const s = db().userTravelStats.find((r) => r.user_id === userId);
-  if (!s) throw new Error(`No travel stats for ${userId}`);
-  return s;
+  return (
+    db().userTravelStats.find((r) => r.user_id === userId) ?? {
+      user_id: userId,
+      countries_visited: 0,
+      continents_visited: 0,
+      distance_km: 0,
+      distance_note: "",
+      personality: "",
+      personality_note: "",
+      fun_facts: [],
+      computed_at: "",
+    }
+  );
 }
 
 export function listNightsByYear(userId: string = me()): UserYearNights[] {
