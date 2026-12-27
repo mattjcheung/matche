@@ -3,29 +3,27 @@ import { Show } from "@clerk/nextjs";
 import { cx } from "@/lib/cx";
 import styles from "./site.module.css";
 
-/** The dark "Get started" pill; becomes "Open Matche" for signed-in visitors. */
+/** The main "Get started" button; becomes "Open Matche" for signed-in visitors. */
 export function StartLink({ onColor }: { onColor?: boolean }) {
   return (
     <>
       <Show when="signed-out">
-        <Pill href="/sign-up" label="Get started" onColor={onColor} />
+        <StartButton href="/sign-up" label="Get started" onColor={onColor} />
       </Show>
       <Show when="signed-in">
-        <Pill href="/home" label="Open Matche" onColor={onColor} />
+        <StartButton href="/home" label="Open Matche" onColor={onColor} />
       </Show>
     </>
   );
 }
 
-function Pill({ href, label, onColor }: { href: "/sign-up" | "/home"; label: string; onColor?: boolean }) {
+function StartButton({ href, label, onColor }: { href: "/sign-up" | "/home"; label: string; onColor?: boolean }) {
   return (
-    <Link href={href} className={cx(styles.pill, onColor && styles.pillOnColor)}>
-      <span className={styles.pillDisc} aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M5 12h14M13 6l6 6-6 6" />
-        </svg>
-      </span>
+    <Link href={href} className={cx(styles.start, onColor && styles.startOnColor)}>
       {label}
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M5 12h14M13 6l6 6-6 6" />
+      </svg>
     </Link>
   );
 }

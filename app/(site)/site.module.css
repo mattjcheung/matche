@@ -203,47 +203,41 @@
   color: var(--color-ink-3);
 }
 
-/* ---------- Pill call to action ---------- */
-.pill {
+/* ---------- Main call to action ---------- */
+.start {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-9);
+  gap: var(--space-5);
   min-height: 60px;
-  padding: 7px 34px 7px 7px;
-  border-radius: var(--radius-pill);
-  background: var(--color-dark);
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-2xl);
+  background: var(--color-accent);
   color: var(--color-on-dark);
-  font-size: var(--text-17);
-  font-weight: var(--weight-medium);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
   text-decoration: none;
-  /* Rings echo the outlines around the continents. */
-  box-shadow:
-    0 0 0 6px var(--color-paper), 0 0 0 7px var(--color-border),
-    0 0 0 14px color-mix(in srgb, var(--color-paper) 70%, transparent), 0 0 0 15px var(--color-border-soft);
-  transition: transform 200ms ease;
+  box-shadow: 0 16px 28px -14px color-mix(in srgb, var(--color-accent) 75%, transparent);
+  transition: background-color 200ms ease, transform 200ms ease;
 }
 
-.pill:hover {
+.start:hover {
+  background: var(--color-accent-strong);
   color: var(--color-on-dark);
   transform: translateY(-2px);
 }
 
-.pillDisc {
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--color-paper);
-  color: var(--color-ink);
-  transition: transform 300ms ease;
+.start svg {
+  transition: transform 200ms ease;
 }
 
-.pill:hover .pillDisc {
-  transform: rotate(-45deg);
+.start:hover svg {
+  transform: translateX(4px);
 }
 
-.pillOnColor {
+.startOnColor,
+.startOnColor:hover {
+  background: var(--color-surface);
+  color: var(--color-primary);
   box-shadow: none;
 }
 
@@ -310,14 +304,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pill,
-  .pillDisc,
+  .start,
+  .start svg,
   .header {
     transition: none;
   }
 
-  .pill:hover,
-  .pill:hover .pillDisc {
+  .start:hover,
+  .start:hover svg {
     transform: none;
   }
 }
