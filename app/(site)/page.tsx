@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Show } from "@clerk/nextjs";
 import { ContinentScene } from "./_scene/ContinentScene";
 import { FeatureDeck } from "./_home/FeatureDeck";
 import { PhotoRing } from "./_home/PhotoRing";
@@ -20,9 +21,12 @@ export default function LandingPage() {
           The travel website that gets you there
         </h1>
         <p className={site.heroLede}>Every booking, every idea, every friend who’s been there. One place.</p>
-        <div className={styles.heroAction}>
-          <StartLink />
-        </div>
+        {/* Signed-in visitors already have "Open Matche" in the header. */}
+        <Show when="signed-out">
+          <div className={styles.heroAction}>
+            <StartLink />
+          </div>
+        </Show>
       </section>
 
       <section aria-labelledby="photos-h" className={styles.photos}>

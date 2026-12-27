@@ -155,8 +155,8 @@
 .heroTitle,
 .title {
   font-family: var(--font-editorial);
-  font-weight: 340;
-  letter-spacing: -0.035em;
+  font-weight: var(--weight-regular);
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
