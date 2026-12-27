@@ -23,7 +23,7 @@ export interface SiteHeaderProps {
 export function SiteHeader({ notifications }: SiteHeaderProps) {
   const pathname = usePathname() ?? "/";
   return (
-    <header className={styles.header}>
+    <header className={styles.header} data-site-header>
       <div className={styles.inner}>
         <Link href="/home" className={styles.brand}>
           <LogoMark />

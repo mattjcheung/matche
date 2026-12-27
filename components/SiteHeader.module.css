@@ -1,4 +1,7 @@
 .header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
 }
@@ -6,11 +9,11 @@
 .inner {
   max-width: var(--page-max);
   margin: 0 auto;
-  padding: var(--space-5) var(--page-gutter);
+  height: calc(var(--header-pinned) - 1px); /* less the border */
+  padding: 0 var(--page-gutter);
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-5) var(--space-12);
+  gap: var(--space-12);
 }
 
 .brand {
@@ -98,4 +101,42 @@
 
 .meActive {
   box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-primary);
+}
+
+/* Narrow screens: brand and actions on one row, nav on the next. The first row
+   scrolls away and the nav row stays pinned, so it costs little screen height. */
+@media (max-width: 860px) {
+  .header {
+    --header-top-row: 56px;
+    top: calc(-1 * var(--header-top-row));
+  }
+
+  .inner {
+    height: auto;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: var(--header-top-row) calc(var(--header-pinned) - 1px);
+    gap: 0;
+  }
+
+  .nav {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    min-width: 0;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .navLink {
+    flex: 0 0 auto;
+    padding-inline: var(--space-3);
+  }
+
+  /* The scrolling row would clip an outer focus ring. */
+  .navLink:focus-visible {
+    outline-offset: -2px;
+  }
 }

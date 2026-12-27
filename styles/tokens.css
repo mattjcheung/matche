@@ -148,6 +148,17 @@
   --control-md: 40px;
   --control-lg: 48px;
   --control-xl: 56px;
+
+  /* Height of the signed-in header that stays pinned while scrolling.
+     Anything else that sticks to the top must sit below it. */
+  --header-pinned: 70px;
+}
+
+/* Two-row header: only the nav row stays pinned (see SiteHeader.module.css). */
+@media (max-width: 860px) {
+  :root {
+    --header-pinned: 54px;
+  }
 }
 
 @media (max-width: 640px) {

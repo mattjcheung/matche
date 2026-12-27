@@ -81,7 +81,7 @@
 /* ---------- Filters (stick to the top while scrolling the feed) ---------- */
 .filters {
   position: sticky;
-  top: 0;
+  top: var(--header-pinned);
   z-index: 4;
   display: flex;
   gap: var(--space-2);

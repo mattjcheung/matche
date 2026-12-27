@@ -19,6 +19,11 @@ body {
   }
 }
 
+/* Scroll targets stop below the pinned signed-in header, not underneath it. */
+html:has([data-site-header]) {
+  scroll-padding-top: var(--header-pinned);
+}
+
 /* Leave a little breathing room above any section a link scrolls to. */
 [id] {
   scroll-margin-top: var(--space-9);
