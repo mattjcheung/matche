@@ -1,0 +1,160 @@
+.layer {
+  position: absolute;
+  padding: var(--space-6);
+  border-radius: var(--radius-2xl);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: 0 22px 36px -18px rgba(19, 32, 29, 0.5);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  font-size: var(--text-15);
+  line-height: 1.3;
+}
+
+.row + .row {
+  margin-top: var(--space-6);
+}
+
+.row strong,
+.row small {
+  display: block;
+}
+
+.row strong {
+  font-weight: var(--weight-semibold);
+}
+
+.row small {
+  font-size: var(--text-13);
+  color: var(--color-ink-muted);
+}
+
+.rowIcon {
+  flex: 0 0 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-lg);
+  background: var(--color-primary-tint);
+  color: var(--color-primary);
+}
+
+.photo {
+  aspect-ratio: 3 / 4;
+  padding: var(--space-3);
+}
+
+.photo svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-md);
+}
+
+.play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--overlay-light);
+}
+
+.play svg {
+  width: 26px;
+  height: 26px;
+}
+
+.passport {
+  aspect-ratio: 5 / 7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-10);
+  background: #1d3f63;
+  color: #e9d79a;
+  font-family: var(--font-editorial);
+  font-size: var(--text-26);
+}
+
+.stamp {
+  padding: var(--space-7);
+  border: 3px solid var(--color-accent);
+  background: var(--color-accent-tint);
+  color: var(--color-accent-strong);
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  font-size: var(--text-34);
+  line-height: 1.1;
+}
+
+.stamp small {
+  display: block;
+  margin-top: var(--space-2);
+  font-family: var(--font-body);
+  font-weight: var(--weight-medium);
+  font-size: var(--text-13);
+}
+
+.map {
+  background: #3f4fb5;
+}
+
+.map svg {
+  display: block;
+  width: 100%;
+  fill: #8d9be8;
+}
+
+.pin {
+  padding: 0;
+  border-radius: 50%;
+}
+
+.pin span {
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 3px solid var(--color-surface);
+  font-size: var(--text-14);
+  font-weight: var(--weight-semibold);
+}
+
+.total {
+  padding: var(--space-10);
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  font-size: 52px;
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.1;
+}
+
+.total small {
+  display: block;
+  font-family: var(--font-body);
+  font-weight: var(--weight-medium);
+  font-size: var(--text-14);
+  letter-spacing: 0;
+  color: var(--color-ink-muted);
+}
+
+.bars {
+  display: flex;
+  gap: 4px;
+  height: 14px;
+  margin-top: var(--space-9);
+}
+
+.bars i {
+  border-radius: var(--radius-xs);
+}

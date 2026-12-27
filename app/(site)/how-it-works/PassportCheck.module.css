@@ -1,0 +1,125 @@
+.check {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: var(--space-14);
+  align-items: center;
+  padding: clamp(24px, 4vw, 56px);
+  border-radius: 36px;
+  background: #7a1f3d;
+}
+
+@media (max-width: 860px) {
+  .check {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-9);
+}
+
+.intro h3 {
+  font-family: var(--font-editorial);
+  font-weight: 360;
+  font-size: clamp(30px, 3.4vw, 44px);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.intro p {
+  max-width: 28em;
+  line-height: 1.5;
+}
+
+.ticket {
+  padding: clamp(20px, 3vw, 32px);
+  border-radius: var(--radius-4xl);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  perspective: 900px;
+}
+
+.trip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  color: var(--color-ink-muted);
+}
+
+.trip strong {
+  font-family: var(--font-editorial);
+  font-weight: 400;
+  font-size: var(--text-34);
+  letter-spacing: var(--tracking-snug);
+  color: var(--color-ink);
+}
+
+.ticket ul {
+  list-style: none;
+  margin: var(--space-7) 0;
+  padding: 0;
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-9);
+  padding: var(--space-7) 0;
+  border-top: 1px dashed var(--color-border-strong);
+  font-size: var(--text-15);
+  color: var(--color-ink-3);
+}
+
+.item > span:first-child {
+  flex: 1 1 220px;
+}
+
+.item strong {
+  display: block;
+  font-size: var(--text-17);
+  color: var(--color-ink);
+}
+
+.by {
+  padding: var(--space-2) var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-tint);
+  color: var(--color-accent-strong);
+  font-size: var(--text-14);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.done {
+  background: var(--color-primary-tint);
+  color: var(--color-primary);
+}
+
+.turn {
+  animation: turn 420ms ease-out;
+}
+
+@keyframes turn {
+  from {
+    transform: rotateX(-80deg);
+    opacity: 0;
+  }
+}
+
+.note {
+  font-size: var(--text-13);
+  color: var(--color-ink-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turn {
+    animation: none;
+  }
+}

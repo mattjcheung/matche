@@ -1,0 +1,61 @@
+.card {
+  width: min(100%, 640px);
+  margin-top: var(--space-14);
+  padding: clamp(20px, 4vw, 40px);
+  border-radius: 32px;
+  border: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-surface) 90%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-float);
+  text-align: left;
+}
+
+.form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-9);
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 560px) {
+  .form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  font-size: var(--text-15);
+  font-weight: var(--weight-medium);
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  min-height: var(--control-lg);
+  padding: var(--space-5) var(--space-6);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  font-size: var(--text-md);
+  font-weight: var(--weight-regular);
+  resize: vertical;
+}
+
+.send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5) var(--space-9);
+}
+
+.send p {
+  flex: 1 1 240px;
+  font-size: var(--text-14);
+  color: var(--color-ink-3);
+}

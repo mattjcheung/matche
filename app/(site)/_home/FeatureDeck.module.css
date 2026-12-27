@@ -1,0 +1,128 @@
+.deck {
+  --mx: 0;
+  --my: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+}
+
+.slot {
+  --covered: 0;
+  --arriving: 0;
+  perspective: 1600px;
+}
+
+.slide {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: var(--space-14);
+  height: min(620px, calc(100svh - 130px));
+  padding: clamp(28px, 5vw, 72px);
+  border-radius: 36px;
+  overflow: hidden;
+  background: var(--slide);
+  color: var(--on-slide);
+}
+
+/* Slides pin and stack only where a whole one fits on screen. */
+@media (min-width: 901px) and (min-height: 600px) {
+  .slot {
+    position: sticky;
+    top: 100px;
+  }
+
+  .slide {
+    transform-origin: 50% 0;
+    transform: translateY(calc(var(--covered) * -18px)) scale(calc(1 - var(--covered) * 0.07))
+      rotateX(calc(var(--covered) * 7deg - var(--arriving) * 10deg));
+  }
+}
+
+@media (max-width: 900px), (max-height: 599px) {
+  .slide {
+    height: auto;
+  }
+}
+
+@media (max-width: 900px) {
+  .slide {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-9);
+  }
+}
+
+.plan { --slide: #f6b08e; --on-slide: var(--color-accent-ink); }
+.bookings { --slide: var(--color-primary); --on-slide: var(--color-on-dark); }
+.ready { --slide: #e9d79a; --on-slide: var(--color-ink); }
+.friends { --slide: #2b3a8f; --on-slide: var(--color-on-dark); }
+.costs { --slide: #8fc7bf; --on-slide: var(--color-ink); }
+.story { --slide: #7a1f3d; --on-slide: var(--color-on-dark); }
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-9);
+}
+
+.label {
+  display: flex;
+  gap: var(--space-6);
+  font-size: var(--text-15);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.title {
+  font-family: var(--font-editorial);
+  font-weight: 360;
+  font-size: clamp(34px, 4.2vw, 58px);
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.body {
+  max-width: 27em;
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}
+
+/* ---------- Illustrations ---------- */
+.stage {
+  display: grid;
+  place-items: center;
+  height: 380px;
+  perspective: 1000px;
+}
+
+@media (max-width: 900px) {
+  .stage {
+    height: 320px;
+  }
+}
+
+.model {
+  position: relative;
+  width: 340px;
+  height: 340px;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(14deg - var(--my) * 22deg)) rotateY(calc(-20deg + var(--mx) * 34deg));
+  transition: transform 250ms ease-out;
+}
+
+@media (max-width: 900px) {
+  .model {
+    scale: 0.8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .model {
+    transition: none;
+  }
+}

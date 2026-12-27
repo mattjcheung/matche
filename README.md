@@ -12,7 +12,9 @@ npm run build
 
 | Route | Screen |
 | --- | --- |
-| `/` | Discover – hub, feed & inspiration |
+| `/` | Public landing page: 3D hero, photo carousel, feature slides |
+| `/how-it-works`, `/about`, `/contact` | Public pages (no sign-in) |
+| `/home` | Discover – hub, feed & inspiration |
 | `/friends`, `/friends/[id]` | Friends map, trips & volunteering; friend profile |
 | `/me` | Your profile & history book |
 | `/trips` → `/trips/[slug]` | Trip planner |
