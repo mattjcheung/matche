@@ -45,8 +45,8 @@ export function WhyMatche() {
           suit the kind of trip you’re after.
         </p>
         <p>
-          We were inspired by trips led by locals, because there’s something about taking advice from people who have
-          actually been there. So forget AI-generated plans and itineraries from people you don’t know. Try asking your
+          Inspired by trips led by locals, because there’s something about taking advice from people who have
+          actually been there—so forget AI-generated plans and itineraries from people you don’t know. Try asking your
           friends. And if not them, then someone they know. Chances are, they have exactly what you’re after.
         </p>
         <p>
