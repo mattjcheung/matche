@@ -558,6 +558,12 @@
   line-height: 1.5;
 }
 
+.accountActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
 /* Design: 14px padding, 10px radius, 14px label. */
 .privacyButton.privacyButton {
   align-self: flex-start;

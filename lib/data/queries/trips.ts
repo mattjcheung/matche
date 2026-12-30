@@ -22,21 +22,30 @@ export function getTripById(id: string): Trip | undefined {
   return db().trips.find((t) => t.id === id);
 }
 
-/**
- * The trip the Calendar, Costs, Journal and Recap screens show: your next
- * dated trip, else your most recent dated one. No dated trips → start one.
- * Pass the page's `?trip=` value to show a particular trip of yours instead.
- */
-export function getActiveTrip(slug?: string | string[], { undated = false } = {}): Trip {
-  const mine = listMyTrips();
-  const dated = mine.filter((t) => t.start_date && t.end_date);
-  const asked = slug && (undated ? mine : dated).find((t) => t.slug === slug);
-  if (asked) return asked;
-  const t =
+/** Your next dated trip, else your most recent dated one. */
+function findDatedTrip(trips: Trip[]): Trip | undefined {
+  const dated = trips.filter((t) => t.start_date && t.end_date);
+  return (
     dated.filter((x) => x.stage !== "completed" && x.end_date! >= appToday()).sort((a, b) => (a.start_date! < b.start_date! ? -1 : 1))[0] ??
-    dated.sort((a, b) => (a.end_date! < b.end_date! ? 1 : -1))[0];
+    dated.sort((a, b) => (a.end_date! < b.end_date! ? 1 : -1))[0]
+  );
+}
+
+/** The trip the Journal and Recap screens show. No dated trips → start one. */
+export function getActiveTrip(): Trip {
+  const t = findDatedTrip(listMyTrips());
   if (!t) redirect("/trips/new");
   return t;
+}
+
+/**
+ * The trip the Costs screen shows: the one asked for with `?trip=`, else your
+ * dated one, else any undated one. Undefined when you have no trips; the
+ * screen still opens, just empty.
+ */
+export function findCostsTrip(slug?: string | string[]): Trip | undefined {
+  const mine = listMyTrips();
+  return mine.find((t) => t.slug === slug) ?? findDatedTrip(mine) ?? mine[0];
 }
 
 /** Next dated trip that hasn't started yet. */

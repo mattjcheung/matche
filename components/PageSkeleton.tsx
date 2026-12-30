@@ -6,7 +6,7 @@ import styles from "./PageSkeleton.module.css";
 export function PageSkeleton() {
   return (
     <div className={styles.page}>
-      <SiteHeader />
+      <SiteHeader viewer={null} />
       <main className={styles.main} aria-busy="true" aria-label="Loading">
         <div className={cx(styles.block, styles.title)} />
         <div className={cx(styles.block, styles.lede)} />

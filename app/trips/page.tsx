@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { AvatarStack, Button, ButtonLink, Card, Display, Eyebrow, Icon, Muted, PageShell, ProgressBar, StatTile, Tag } from "@/components";
+import { AvatarStack, ButtonLink, Card, Display, Eyebrow, Icon, Muted, PageShell, ProgressBar, StatTile, Tag } from "@/components";
 import { getCurrentUserName } from "@/lib/data/queries/trips";
 import {
   getDashboardStats,
@@ -12,7 +12,7 @@ import {
 } from "@/lib/data/queries/dashboard";
 import { cx } from "@/lib/cx";
 import styles from "./trips.module.css";
-import { loadDb } from "@/lib/data/db";
+import { loadDb, viewer } from "@/lib/data/db";
 import { needsFor } from "@/lib/data/queries/needs";
 
 export const metadata: Metadata = { title: "Trips" };
@@ -32,7 +32,7 @@ export default async function TripsDashboardPage() {
   ];
 
   return (
-    <PageShell gap="lg" top="lg">
+    <PageShell viewer={viewer()} gap="lg" top="lg">
       {/* ---------------------------------------------------------- Header */}
       <section aria-labelledby="trips-h" className={styles.header}>
         <div className={styles.headerText}>
@@ -43,9 +43,6 @@ export default async function TripsDashboardPage() {
           <Muted size={15}>Everywhere you’ve been, everywhere you’re going, and everything in between.</Muted>
         </div>
         <div className={styles.headerActions}>
-          <Button variant="secondary" size="lg" className={styles.smallText}>
-            + Connect a booking site
-          </Button>
           <ButtonLink href="/trips/new" size="lg" icon={<Icon name="plus" strokeWidth={2} />}>
             Start a trip
           </ButtonLink>

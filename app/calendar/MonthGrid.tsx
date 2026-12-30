@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ChipToggle, Display, Eyebrow, Icon, IconButton, Muted } from "@/components";
 import type { CalendarMonthVM, CalendarPlacesVM } from "@/lib/data/queries/calendar";
-import type { ImportantDate } from "@/lib/data/important_dates";
+import { UNIVERSAL, type ImportantDate } from "@/lib/data/important_dates";
 import { cx } from "@/lib/cx";
 import { formatDate, formatDateRange, formatDayMonth } from "@/lib/format";
 import styles from "./page.module.css";
@@ -123,7 +123,8 @@ export function MonthGrid({ title, months, initial, today, places }: Props) {
                   <span className={cx(styles.dot, styles[`place_${d.place}`])} aria-hidden="true" />
                   <span className={styles.dateWhen}>{d.start === d.end ? formatDayMonth(d.start) : formatDateRange(d.start, d.end)}</span>
                   <span>
-                    {d.title} <span className={styles.datePlace}>· {d.place}</span>
+                    {d.title}
+                    {d.place !== UNIVERSAL && <span className={styles.datePlace}> · {d.place}</span>}
                   </span>
                 </li>
               ))}
@@ -140,7 +141,7 @@ function DateMark({ date: d, iso, newWeek }: { date: ImportantDate; iso: string;
   const named = iso === d.start || newWeek || iso.endsWith("-01");
   return (
     <div className={cx(styles.chip, styles[`place_${d.place}`], d.kind === "busy" && styles.busy)} title={d.title}>
-      {named ? `${d.place}: ${d.title}` : <span className="visually-hidden">{d.title}</span>}
+      {named ? (d.place === UNIVERSAL ? d.title : `${d.place}: ${d.title}`) : <span className="visually-hidden">{d.title}</span>}
     </div>
   );
 }

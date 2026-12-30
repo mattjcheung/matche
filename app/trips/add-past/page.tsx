@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Display, Icon, Muted, PageShell } from "@/components";
-import { loadDb } from "@/lib/data/db";
+import { loadDb, viewer } from "@/lib/data/db";
 import { needsFor } from "@/lib/data/queries/needs";
 import { getNewTripOptions } from "@/lib/data/queries/new-trip";
 import { PastTripForm } from "./PastTripForm";
@@ -14,7 +14,7 @@ export default async function AddPastTripPage() {
   const { friends, styles: tripStyles } = getNewTripOptions();
 
   return (
-    <PageShell gap="lg" top="lg">
+    <PageShell viewer={viewer()} gap="lg" top="lg">
       <div className={styles.intro}>
         <Link href="/trips#past" className={styles.back}>
           <Icon name="chevron-left" size={16} strokeWidth={2} /> All trips

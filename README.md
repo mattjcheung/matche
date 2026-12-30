@@ -14,8 +14,9 @@ npm run build
 | --- | --- |
 | `/` | Public landing page: 3D hero, photo carousel, feature slides |
 | `/how-it-works`, `/about`, `/contact` | Public pages (no sign-in) |
-| `/home` | Discover – hub, feed & inspiration |
-| `/friends`, `/friends/[id]` | Friends map, trips & volunteering; friend profile |
+| `/home` | Feed – posts from friends, filters, new-post dialog |
+| `/discover` | Discover – trending recaps & volunteering |
+| `/friends`, `/friends/[id]` | Friends map & trips; friend profile |
 | `/me` | Your profile & history book |
 | `/trips` → `/trips/[slug]` | Trip planner |
 | `/trips/new` | Start-a-trip wizard |
@@ -29,4 +30,4 @@ npm run build
 - `lib/data/` – typed mock rows shaped like database tables (`trips`, `trip_members`, `bookings`, `expenses`, `expense_splits`, `posts`, `friendships`, plus `trip_stops`, `todos`, `journal_entries`, …). Row types live in `types*.ts`.
 - `lib/data/queries/` – the only way screens read data. To move to Postgres/Supabase, reimplement these functions; screens don't change.
 - "Today" is the visitor's real date. Set `MATCHE_TODAY=YYYY-MM-DD` to pin it, e.g. for screenshots.
-- `lib/data/important_dates.ts` – public holidays and busy periods for the calendar (Australia, Japan, Hong Kong, China; up to the end of 2027).
+- `lib/data/important_dates.ts` – public holidays and busy periods for the calendar (universal holidays, plus Australia, Japan, Hong Kong, China; up to the end of 2027).

@@ -23,7 +23,7 @@ import { EditTrip } from "./EditTrip";
 import { Itinerary } from "./Itinerary";
 import { SectionNav, type SectionNavItem } from "./SectionNav";
 import styles from "./page.module.css";
-import { loadDb, me } from "@/lib/data/db";
+import { loadDb, me, viewer } from "@/lib/data/db";
 import { needsFor } from "@/lib/data/queries/needs";
 
 export async function generateMetadata({ params }: PageProps<"/trips/[slug]">): Promise<Metadata> {
@@ -83,7 +83,7 @@ export default async function TripPage({ params }: PageProps<"/trips/[slug]">) {
 
   return (
     <div className={styles.page}>
-      <SiteHeader />
+      <SiteHeader viewer={viewer()} />
 
       <div className={styles.band}>
         <div className={styles.bandInner}>
@@ -307,9 +307,6 @@ export default async function TripPage({ params }: PageProps<"/trips/[slug]">) {
                     {o.rest}
                   </p>
                 ))}
-                <Link href="/home" className={styles.essLink}>
-                  Meet travellers →
-                </Link>
               </article>
             </div>
           </section>

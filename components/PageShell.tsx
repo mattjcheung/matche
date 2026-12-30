@@ -15,10 +15,10 @@ export interface PageShellProps extends SiteHeaderProps {
 }
 
 /** Desktop/web screen: site header + centred 1280px main column. */
-export function PageShell({ children, gap = "md", top = "md", row, notifications, className }: PageShellProps) {
+export function PageShell({ children, gap = "md", top = "md", row, viewer, notifications, className }: PageShellProps) {
   return (
     <div className={styles.page}>
-      <SiteHeader notifications={notifications} />
+      <SiteHeader viewer={viewer} notifications={notifications} />
       <main
         className={cx(
           styles.main,

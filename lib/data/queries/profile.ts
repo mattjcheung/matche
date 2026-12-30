@@ -1,4 +1,4 @@
-import { MONTHS_LONG, MONTHS_SHORT, parseISODate } from "@/lib/format";
+import { MONTHS_LONG, parseISODate } from "@/lib/format";
 import type { ISODate, Trip } from "../types";
 import type { FriendJournalEntry } from "../types.social";
 import {
@@ -16,7 +16,6 @@ import {
   tripLength,
   tripRegions,
 } from "./friends";
-import { getNextTrip } from "./trips";
 import { db, me, getUser, findUser } from "../db";
 
 /**
@@ -253,39 +252,4 @@ export function getFriendsAroundTheWorld(
       }
       return { id: u.id, ...personView(u), name: u.short_name, where, status, profileHref: profileHref(u.id) };
     });
-}
-
-// ---------------------------------------------------------------------------
-// Sidebar: travel groups for the viewer's next trip
-// ---------------------------------------------------------------------------
-
-export interface TravelGroupView {
-  id: string;
-  name: string;
-  meta: string;
-}
-
-/** "10 Apr", "3–7 Apr", "29 Mar – 2 Apr". */
-function shortDayRange(start: ISODate, end: ISODate): string {
-  const s = parseISODate(start);
-  const e = parseISODate(end);
-  const sm = MONTHS_SHORT[s.getUTCMonth()];
-  if (start === end) return `${s.getUTCDate()} ${sm}`;
-  if (s.getUTCMonth() === e.getUTCMonth()) return `${s.getUTCDate()}–${e.getUTCDate()} ${sm}`;
-  return `${s.getUTCDate()} ${sm} – ${e.getUTCDate()} ${MONTHS_SHORT[e.getUTCMonth()]}`;
-}
-
-export function getTravelGroupsForNextTrip(viewerId: string = me(), limit = 3): TravelGroupView[] {
-  const next = getNextTrip(viewerId);
-  if (!next || !next.start_date || !next.end_date) return [];
-  const { start_date, end_date } = next;
-  return db().travelGroups
-    .filter((g) => next.places.includes(g.place) && g.starts_on <= end_date && g.ends_on >= start_date)
-    .sort((a, b) => b.member_count - a.member_count)
-    .slice(0, limit)
-    .map((g) => ({
-      id: g.id,
-      name: g.name,
-      meta: `${g.member_count} travellers · ${shortDayRange(g.starts_on, g.ends_on)}`,
-    }));
 }

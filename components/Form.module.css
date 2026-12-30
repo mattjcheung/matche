@@ -5,6 +5,11 @@
   gap: var(--space-8);
 }
 
+/* The 180px basis below is a width, for fields side by side in .columns. */
+.form > .field {
+  flex: none;
+}
+
 .columns {
   display: flex;
   flex-wrap: wrap;
@@ -32,6 +37,13 @@
   font-size: var(--text-md);
   font-weight: var(--weight-regular);
   color: var(--color-ink);
+}
+
+/* With .input, on a <textarea>. */
+.textarea.textarea {
+  padding: var(--space-5) var(--space-6);
+  line-height: 1.5;
+  resize: vertical;
 }
 
 .input::placeholder {

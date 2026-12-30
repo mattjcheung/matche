@@ -11,6 +11,10 @@ export type PlaceCode = (typeof PLACES)[number];
 
 export const PLACE_NAME: Record<PlaceCode, string> = { AU: "Australia", JP: "Japan", HK: "Hong Kong", CN: "China" };
 
+/** Days celebrated in most of the world, shown once with no country label. */
+export const UNIVERSAL = "ALL";
+export type DateScope = PlaceCode | typeof UNIVERSAL;
+
 /** First and last days the lists below cover. */
 export const COVERED_FROM = "2026-12-19";
 export const COVERED_TO = "2027-12-31";
@@ -18,7 +22,7 @@ export const COVERED_TO = "2027-12-31";
 export type AuState = "ACT" | "NSW" | "NT" | "QLD" | "SA" | "TAS" | "VIC" | "WA";
 
 export interface ImportantDate {
-  place: PlaceCode;
+  place: DateScope;
   title: string;
   start: string;
   /** Last day, inclusive. Same as `start` for single days. */
@@ -30,7 +34,7 @@ export interface ImportantDate {
 }
 
 type Extra = { to?: string; busy?: boolean; states?: AuState[] };
-const on = (place: PlaceCode, start: string, title: string, { to, busy, states }: Extra = {}): ImportantDate => ({
+const on = (place: DateScope, start: string, title: string, { to, busy, states }: Extra = {}): ImportantDate => ({
   place,
   title,
   start,
@@ -40,12 +44,19 @@ const on = (place: PlaceCode, start: string, title: string, { to, busy, states }
 });
 
 export const importantDates: ImportantDate[] = [
+  /* ----------------------------------------------------------- Everywhere
+     Don't repeat these under a country. Not every country has the day off. */
+  on(UNIVERSAL, "2026-12-25", "Christmas Day"),
+  on(UNIVERSAL, "2026-12-31", "New Year’s Eve"),
+  on(UNIVERSAL, "2027-01-01", "New Year’s Day"),
+  on(UNIVERSAL, "2027-03-28", "Easter Sunday"),
+  on(UNIVERSAL, "2027-12-25", "Christmas Day"),
+  on(UNIVERSAL, "2027-12-31", "New Year’s Eve"),
+
   /* ------------------------------------------------------------ Australia */
-  on("AU", "2026-12-25", "Christmas Day"),
   on("AU", "2026-12-26", "Boxing Day"),
   on("AU", "2026-12-28", "Boxing Day (extra day)"),
   on("AU", "2026-12-19", "Summer school holidays (dates vary by state)", { to: "2027-01-26", busy: true }),
-  on("AU", "2027-01-01", "New Year’s Day"),
   on("AU", "2027-01-26", "Australia Day"),
   on("AU", "2027-03-01", "Labour Day", { states: ["WA"] }),
   on("AU", "2027-03-08", "Labour Day", { states: ["VIC"] }),
@@ -54,7 +65,6 @@ export const importantDates: ImportantDate[] = [
   on("AU", "2027-03-08", "Eight Hours Day", { states: ["TAS"] }),
   on("AU", "2027-03-26", "Good Friday"),
   on("AU", "2027-03-27", "Easter Saturday", { states: ["ACT", "NSW", "NT", "QLD", "SA", "VIC"] }),
-  on("AU", "2027-03-28", "Easter Sunday"),
   on("AU", "2027-03-29", "Easter Monday"),
   on("AU", "2027-04-25", "Anzac Day"),
   on("AU", "2027-04-26", "Anzac Day (Monday holiday)", { states: ["ACT", "NSW", "NT", "QLD", "WA"] }),
@@ -69,7 +79,6 @@ export const importantDates: ImportantDate[] = [
   on("AU", "2027-10-04", "Labour Day", { states: ["ACT", "NSW", "SA"] }),
   on("AU", "2027-10-04", "King’s Birthday", { states: ["QLD"] }),
   on("AU", "2027-11-02", "Melbourne Cup", { states: ["VIC"] }),
-  on("AU", "2027-12-25", "Christmas Day"),
   on("AU", "2027-12-26", "Boxing Day"),
   on("AU", "2027-12-27", "Christmas Day (extra day)"),
   on("AU", "2027-12-28", "Boxing Day (extra day)"),
@@ -93,7 +102,6 @@ export const importantDates: ImportantDate[] = [
 
   /* ---------------------------------------------------------------- Japan */
   on("JP", "2026-12-29", "New Year closures", { to: "2027-01-03", busy: true }),
-  on("JP", "2027-01-01", "New Year’s Day"),
   on("JP", "2027-01-11", "Coming of Age Day"),
   on("JP", "2027-02-11", "National Foundation Day"),
   on("JP", "2027-02-23", "Emperor’s Birthday"),
@@ -116,9 +124,7 @@ export const importantDates: ImportantDate[] = [
   on("JP", "2027-12-29", "New Year closures", { to: "2027-12-31", busy: true }),
 
   /* ------------------------------------------------------------ Hong Kong */
-  on("HK", "2026-12-25", "Christmas Day"),
   on("HK", "2026-12-26", "Day after Christmas"),
-  on("HK", "2027-01-01", "New Year’s Day"),
   on("HK", "2027-02-06", "Lunar New Year", { to: "2027-02-09", busy: true }),
   on("HK", "2027-02-06", "Lunar New Year’s Day"),
   on("HK", "2027-02-08", "Lunar New Year, day 3"),
@@ -134,7 +140,6 @@ export const importantDates: ImportantDate[] = [
   on("HK", "2027-09-16", "Day after Mid-Autumn Festival"),
   on("HK", "2027-10-01", "National Day"),
   on("HK", "2027-10-08", "Chung Yeung Festival"),
-  on("HK", "2027-12-25", "Christmas Day"),
   on("HK", "2027-12-27", "Christmas (extra day)"),
 
   /* ---------------------------------------------------------------- China */
@@ -187,6 +192,6 @@ export function recognisePlace(text: string): KnownPlace | null {
 }
 
 /** Dates for a place. Without a state, Australia shows only what applies everywhere. */
-export function datesFor(code: PlaceCode, states: AuState[] = []): ImportantDate[] {
+export function datesFor(code: DateScope, states: AuState[] = []): ImportantDate[] {
   return importantDates.filter((d) => d.place === code && (!d.states || d.states.some((s) => states.includes(s))));
 }

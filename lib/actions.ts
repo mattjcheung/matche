@@ -2,8 +2,11 @@
 
 import { auth } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { formatDayMonth, isISODate } from "@/lib/format";
+import { daysBetween, formatDayMonth, isISODate } from "@/lib/format";
+import { todayIn } from "@/lib/data/clock";
+import { tripPosting } from "@/lib/data/posting";
 import { PLACE_NAME } from "@/lib/data/important_dates";
 import { createServerSupabase } from "@/lib/supabase/server";
 import {
@@ -34,23 +37,74 @@ const newId = (prefix: string) => `${prefix}_${crypto.randomUUID().replace(/-/g,
 
 /* ------------------------------------------------------------------ posts */
 
-export async function createPost(input: { kind: Extract<PostKind, "update" | "question">; body: string }) {
+export interface CreatePostInput {
+  kind: PostKind;
+  body: string;
+  /** Daily recaps and trip reviews. */
+  tripId?: string;
+  /** Daily recaps: where you are today (optional). */
+  place?: string;
+  /** Trip reviews: 1–5. */
+  rating?: number;
+}
+
+const TRIP_POST_ERROR = {
+  live: "You can only post a daily recap while you’re on the trip.",
+  review: "You can only review a trip that has just finished.",
+} as const;
+
+export async function createPost(input: CreatePostInput) {
+  const { kind } = input;
   const body = input.body.trim();
+  if (!["update", "question", "live", "review"].includes(kind)) return { ok: false as const, error: "Pick a type of post." };
   if (!body) return { ok: false as const, error: "Write something first." };
   if (body.length > 4000) return { ok: false as const, error: "Posts can be up to 4,000 characters." };
-  const { userId, sb } = await session();
-  const { error } = await sb.from("posts").insert({
-    id: newId("post"),
-    author_id: userId,
-    kind: input.kind === "question" ? "question" : "update",
+  const s = await session();
+  const { userId, sb } = s;
+
+  let trip: { trip_id: string | null; trip_day: number | null; place: string | null; review_title: string | null; review_meta: string | null } = {
     trip_id: null,
     trip_day: null,
     place: null,
+    review_title: null,
+    review_meta: null,
+  };
+  if (kind === "live" || kind === "review") {
+    const tripId = input.tripId ?? "";
+    // Friends can see each other's trips, so check they're actually on this one.
+    if (!(await tripMemberIds(s, tripId))) return { ok: false as const, error: "You’re not on this trip." };
+    const { data: t, error: readError } = await sb.from("trips").select("name, stage, start_date, end_date, places").eq("id", tripId).maybeSingle();
+    if (readError) return { ok: false as const, error: readError.message };
+    const today = todayIn((await headers()).get("x-vercel-ip-timezone"));
+    if (!t || tripPosting(t, today) !== kind) return { ok: false as const, error: TRIP_POST_ERROR[kind] };
+
+    if (kind === "live") {
+      trip = { ...trip, trip_id: tripId, trip_day: daysBetween(t.start_date, today) + 1, place: input.place?.trim().slice(0, 80) || null };
+    } else {
+      const rating = input.rating ?? 0;
+      if (!Number.isInteger(rating) || rating < 1 || rating > 5) return { ok: false as const, error: "Give the trip a rating." };
+      const { data: existing, error: existingError } = await sb.from("posts").select("id").eq("author_id", userId).eq("trip_id", tripId).eq("kind", "review").limit(1);
+      if (existingError) return { ok: false as const, error: existingError.message };
+      if (existing.length) return { ok: false as const, error: "You’ve already reviewed this trip." };
+      const days = daysBetween(t.start_date, t.end_date) + 1;
+      const places = (t.places as string[]).join(", ");
+      trip = {
+        ...trip,
+        trip_id: tripId,
+        review_title: [t.name, `${days} ${days === 1 ? "day" : "days"}`, places !== t.name && places].filter(Boolean).join(" · "),
+        review_meta: `Rated ${rating} / 5`,
+      };
+    }
+  }
+
+  const { error } = await sb.from("posts").insert({
+    id: newId("post"),
+    author_id: userId,
+    kind,
+    ...trip,
     body,
     emphasis: "normal",
     media: [],
-    review_title: null,
-    review_meta: null,
     review_more_count: null,
     like_count: 0,
     reply_count: 0,

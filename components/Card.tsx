@@ -7,7 +7,7 @@ export type CardTone =
   | "surface"
   /** Dark ink background, white text. */
   | "dark"
-  /** Clay tint, for social prompts ("Meet travellers"). */
+  /** Clay tint, for social prompts. */
   | "accent"
   /** Teal tint. */
   | "primary"

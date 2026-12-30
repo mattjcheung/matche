@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Avatar, Button, Card, Display, Eyebrow, MediaPlaceholder, PageShell } from "@/components";
+import { Avatar, Button, Card, Display, MediaPlaceholder, PageShell } from "@/components";
 import { cx } from "@/lib/cx";
 import {
   getFriendProfile,
   getFriendsAroundTheWorld,
-  getTravelGroupsForNextTrip,
 } from "@/lib/data/queries/profile";
 import styles from "./page.module.css";
-import { loadDb } from "@/lib/data/db";
+import { loadDb, viewer } from "@/lib/data/db";
 import { needsFor } from "@/lib/data/queries/needs";
 
 export async function generateMetadata({ params }: PageProps<"/friends/[id]">): Promise<Metadata> {
@@ -26,11 +25,10 @@ export default async function FriendProfilePage({ params }: PageProps<"/friends/
   if (!profile) notFound();
 
   const world = getFriendsAroundTheWorld(undefined, { exclude: profile.id });
-  const groups = getTravelGroupsForNextTrip();
   const { common, journal } = profile;
 
   return (
-    <PageShell row>
+    <PageShell viewer={viewer()} row>
       <div className={styles.primary}>
         <Link href="/friends" className={styles.back}>
           ← All friends
@@ -175,33 +173,6 @@ export default async function FriendProfilePage({ params }: PageProps<"/friends/
               </div>
             </div>
           ))}
-        </Card>
-
-        <Card as="section" aria-labelledby="meet-h" tone="dark" padding="lg" radius="xl" gap={14}>
-          <div>
-            <Eyebrow tone="onDark" className={styles.meetEyebrow}>
-              Meet travellers
-            </Eyebrow>
-            <Display id="meet-h" size="sm" className={styles.meetTitle}>
-              Groups for your upcoming stops
-            </Display>
-          </div>
-          {groups.length > 0 ? (
-            groups.map((g) => (
-              <div key={g.id} className={styles.group}>
-                <div className={styles.groupText}>
-                  <p className={styles.groupName}>{g.name}</p>
-                  <p className={styles.groupMeta}>{g.meta}</p>
-                </div>
-                <Button variant="inverse" className={styles.join} aria-label={`Join ${g.name}`}>
-                  Join
-                </Button>
-              </div>
-            ))
-          ) : (
-            <p className={styles.groupMeta}>No groups for your next trip yet.</p>
-          )}
-          <p className={styles.groupNote}>Only your first name and travel dates are shown. Meet in public places.</p>
         </Card>
       </aside>
     </PageShell>

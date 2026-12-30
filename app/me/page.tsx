@@ -16,11 +16,12 @@ import {
   listProfileNotes,
 } from "@/lib/data/queries/me";
 import { getNextTrip } from "@/lib/data/queries/trips";
+import { AccountCard } from "./AccountCard";
 import { HistoryBook } from "./HistoryBook";
 import { NotesSection } from "./NotesSection";
 import { OwnerOnly, ProfileViewProvider, PublicBanner, PublicToggle } from "./ProfileView";
 import styles from "./page.module.css";
-import { loadDb } from "@/lib/data/db";
+import { loadDb, viewer } from "@/lib/data/db";
 import { needsFor } from "@/lib/data/queries/needs";
 
 export const metadata: Metadata = {
@@ -59,7 +60,7 @@ export default async function MePage() {
 
   return (
     <div className={styles.page}>
-      <SiteHeader />
+      <SiteHeader viewer={viewer()} />
       <ProfileViewProvider>
         <PublicBanner />
         <main className={styles.main}>
@@ -284,6 +285,7 @@ export default async function MePage() {
                     Privacy settings
                   </Button>
                 </section>
+                <AccountCard />
               </OwnerOnly>
             </aside>
           </div>

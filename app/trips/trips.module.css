@@ -26,10 +26,6 @@
   gap: var(--space-4);
 }
 
-.smallText {
-  font-size: var(--text-14);
-}
-
 .alignStart {
   align-self: flex-start;
 }

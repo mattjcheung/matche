@@ -1,226 +1,101 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState, useTransition, type FormEvent } from "react";
-import { Avatar, Button, ChipToggle, Icon, MediaPlaceholder, PlayDisc, Segmented, Tag } from "@/components";
+import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Avatar, ChipToggle, Display, Icon, MediaPlaceholder, PlayDisc, Tag } from "@/components";
 import type { TagTone } from "@/components/Chip";
-import type { FeedPostVM, PersonVM } from "@/lib/data/queries/home";
+import type { FeedPostVM, PersonVM, PostingOptionsVM } from "@/lib/data/queries/home";
 import type { PostKind } from "@/lib/data/types";
 import { cx } from "@/lib/cx";
-import { createPost } from "@/lib/actions";
+import { NewPost } from "./NewPost";
 import styles from "./Feed.module.css";
+import layout from "./home.module.css";
 
-type Filter = "all" | "live" | "review" | "question" | "recaps";
-type ComposeKind = "update" | "question";
-
-export interface RecapItemVM {
-  id: string;
-  title: string;
-  who: string;
-  meta: string;
-  duration: string;
-  tone: string;
-}
-
-export interface StoryItemVM {
-  id: string;
-  place: string;
-  title: string;
-  blurb: string;
-  who: string;
-  read: string;
-  rating: string;
-  tone: string;
-}
-
-type Item =
-  | { type: "post"; key: string; post: FeedPostVM }
-  | { type: "recap"; key: string; recap: RecapItemVM; first: boolean }
-  | { type: "story"; key: string; story: StoryItemVM };
+type Filter = "all" | PostKind;
 
 const FILTERS: Array<{ id: Filter; label: string }> = [
-  { id: "all", label: "For you" },
-  { id: "live", label: "On a trip now" },
+  { id: "all", label: "All activity" },
+  { id: "live", label: "On a trip" },
   { id: "review", label: "Trip reviews" },
-  { id: "question", label: "Questions" },
-  { id: "recaps", label: "Recaps & stories" },
+  { id: "question", label: "Asking for ideas" },
+  { id: "update", label: "General" },
 ];
 
 const BADGE: Record<PostKind, { label: string; tone: TagTone } | null> = {
-  live: { label: "On a trip", tone: "primary" },
+  live: { label: "Daily recap", tone: "primary" },
   review: { label: "Trip review", tone: "dark" },
-  question: { label: "Question", tone: "accent" },
+  question: { label: "Asking for ideas", tone: "accent" },
   update: null,
 };
 
-/** Posts with a recap or a story slotted in after every second post. */
-function buildItems(posts: FeedPostVM[], recaps: RecapItemVM[], stories: StoryItemVM[], filter: Filter): Item[] {
-  if (filter === "recaps") {
-    const out: Item[] = [];
-    const n = Math.max(recaps.length, stories.length);
-    for (let i = 0; i < n; i++) {
-      if (recaps[i]) out.push({ type: "recap", key: `r-${recaps[i].id}`, recap: recaps[i], first: i === 0 });
-      if (stories[i]) out.push({ type: "story", key: `s-${stories[i].id}`, story: stories[i] });
-    }
-    return out;
-  }
-  const visible = posts.filter((p) => filter === "all" || p.kind === filter);
-  if (filter !== "all") return visible.map((p) => ({ type: "post", key: p.id, post: p }));
-
-  const extras: Item[] = [];
-  const n = Math.max(recaps.length, stories.length);
-  for (let i = 0; i < n; i++) {
-    if (recaps[i]) extras.push({ type: "recap", key: `r-${recaps[i].id}`, recap: recaps[i], first: i === 0 });
-    if (stories[i]) extras.push({ type: "story", key: `s-${stories[i].id}`, story: stories[i] });
-  }
-  const out: Item[] = [];
-  visible.forEach((p, i) => {
-    out.push({ type: "post", key: p.id, post: p });
-    if (i % 2 === 1 && extras.length) out.push(extras.shift()!);
-  });
-  return [...out, ...extras];
-}
-
+/** The left rail (filters) and centre column (posts) of the feed page. */
 export function Feed({
   me,
-  initialPosts,
-  recaps,
-  stories,
+  posts,
+  posting,
+  nextTrip,
 }: {
   me: PersonVM;
-  initialPosts: FeedPostVM[];
-  recaps: RecapItemVM[];
-  stories: StoryItemVM[];
+  posts: FeedPostVM[];
+  posting: PostingOptionsVM;
+  /** Card shown above the filters. */
+  nextTrip: ReactNode;
 }) {
   const [filter, setFilter] = useState<Filter>("all");
-  const [kind, setKind] = useState<ComposeKind>("update");
-  const [draft, setDraft] = useState("");
-  const [focused, setFocused] = useState(false);
-  const [pending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
-  const composeId = useId();
-  const pendingScroll = useRef<string | null>(null);
-  const filtersRef = useRef<HTMLDivElement>(null);
-
-  const items = buildItems(initialPosts, recaps, stories, filter);
-
-  // Links to "#recaps" elsewhere on the page: if the current filter hides the
-  // recaps, switch back to the full feed, then glide to them.
-  useEffect(() => {
-    function onClick(e: MouseEvent) {
-      const a = (e.target as Element | null)?.closest?.('a[href="#recaps"]');
-      if (!a || document.getElementById("recaps")) return;
-      e.preventDefault();
-      pendingScroll.current = "recaps";
-      setFilter("all");
-    }
-    document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
-  }, []);
-
-  useEffect(() => {
-    if (!pendingScroll.current) return;
-    const el = document.getElementById(pendingScroll.current);
-    pendingScroll.current = null;
-    el?.scrollIntoView({ behavior: "smooth", block: "start" });
-  });
+  const topRef = useRef<HTMLElement>(null);
+  const visible = posts.filter((p) => filter === "all" || p.kind === filter);
 
   function choose(f: Filter) {
     setFilter(f);
-    // Keep the filter bar in view so the new results start right under it.
-    const bar = filtersRef.current;
-    if (bar && bar.getBoundingClientRect().top < 0) bar.scrollIntoView({ behavior: "smooth", block: "start" });
+    // Further down the feed, go back up so the new results start in view.
+    const top = topRef.current;
+    if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView({ behavior: "smooth", block: "start" });
   }
-
-  function post() {
-    if (!draft.trim() || pending) return;
-    setError(null);
-    startTransition(async () => {
-      const res = await createPost({ kind, body: draft });
-      if (!res.ok) {
-        setError(res.error);
-        return;
-      }
-      setDraft("");
-      setFocused(false);
-      setFilter("all");
-    });
-  }
-
-  const expanded = focused || draft.length > 0;
 
   return (
     <>
-      {/* Composer */}
-      <div className={styles.composer}>
-        <div className={styles.composerRow}>
-          <Avatar initials={me.initials} tone={me.tone} fg={me.fg} size={40} />
-          <label htmlFor={composeId} className="visually-hidden">
-            Write a post
-          </label>
-          <textarea
-            id={composeId}
-            rows={expanded ? 3 : 1}
-            value={draft}
-            onFocus={() => setFocused(true)}
-            onChange={(e) => setDraft(e.target.value)}
-            placeholder={kind === "question" ? "Ask for ideas – e.g. Any tips for 10 days in Vietnam?" : "Where are you, and what’s good?"}
-            className={styles.textarea}
-          />
+      <aside className={layout.left} aria-label="Filters">
+        <div className={layout.sticky}>
+          {nextTrip}
+          <div role="group" aria-label="Filter feed" className={styles.railFilters}>
+            <p className={styles.railLabel}>Show</p>
+            {FILTERS.map((f) => (
+              <button key={f.id} type="button" aria-pressed={filter === f.id} className={styles.railFilter} onClick={() => choose(f.id)}>
+                {f.label}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className={styles.composerTools}>
-          <Segmented
-            label="Post type"
-            value={kind}
-            onChange={setKind}
-            options={[
-              { value: "update", label: "Update" },
-              { value: "question", label: "Ask for ideas" },
-            ]}
-          />
-          <button type="button" className={styles.toolBtn} aria-label="Add photo">
-            <Icon name="photo" size={20} />
-          </button>
-          <button type="button" className={styles.toolBtn} aria-label="Add video">
-            <Icon name="video" size={20} />
-          </button>
-          <button type="button" className={styles.toolBtn} aria-label="Tag a place">
-            <Icon name="map-pin" size={20} />
-          </button>
-          <Button onClick={post} size="sm" className={styles.postButton} disabled={pending || !draft.trim()} aria-busy={pending}>
-            {pending ? "Posting…" : "Post"}
-          </Button>
+      </aside>
+
+      <main ref={topRef} className={layout.center}>
+        <div className={styles.feedHead}>
+          <Display as="h1" size="lg">
+            Feed
+          </Display>
+          <NewPost options={posting} onPosted={() => choose("all")} />
         </div>
-        {error && (
-          <p role="alert" className={styles.error}>
-            {error}
-          </p>
-        )}
-      </div>
 
-      {/* Filters */}
-      <div ref={filtersRef} role="tablist" aria-label="Filter feed" className={styles.filters}>
-        {FILTERS.map((f) => (
-          <ChipToggle key={f.id} asTab size="sm" selected={filter === f.id} onClick={() => choose(f.id)}>
-            {f.label}
-          </ChipToggle>
-        ))}
-      </div>
+        {/* Same filters, for screens too narrow for the left rail. */}
+        <div role="group" aria-label="Filter feed" className={styles.filters}>
+          {FILTERS.map((f) => (
+            <ChipToggle key={f.id} size="sm" selected={filter === f.id} onClick={() => choose(f.id)}>
+              {f.label}
+            </ChipToggle>
+          ))}
+        </div>
 
-      {/* Items */}
-      <div className={styles.stream}>
-        {items.map((it) =>
-          it.type === "post" ? (
-            <FeedPost key={it.key} post={it.post} me={me} />
-          ) : it.type === "recap" ? (
-            <RecapCard key={it.key} recap={it.recap} anchor={it.first} />
+        <div className={styles.stream}>
+          {visible.map((p) => (
+            <FeedPost key={p.id} post={p} me={me} />
+          ))}
+          {visible.length > 0 ? (
+            <p className={styles.end}>You’re all caught up ✓</p>
           ) : (
-            <StoryCard key={it.key} story={it.story} />
-          ),
-        )}
-        {items.length === 0 && <p className={styles.empty}>Nothing here yet.</p>}
-        {items.length > 0 && <p className={styles.end}>You’re all caught up ✓</p>}
-      </div>
+            <p className={styles.empty}>{posts.length > 0 ? "Nothing here yet." : "Nothing here yet. Posts from you and your friends will show up here."}</p>
+          )}
+        </div>
+      </main>
     </>
   );
 }
@@ -256,7 +131,7 @@ function FeedPost({ post: p, me }: { post: FeedPostVM; me: PersonVM }) {
     setReply("");
   }
 
-  const media = p.review ? (
+  const media = p.review && p.media.length > 0 ? (
     <div className={styles.tiles}>
       {p.media.slice(0, 4).map((m, i, arr) => (
         <MediaPlaceholder key={i} tone={m.tone} aspect="1 / 1" radius={0} align="center">
@@ -293,7 +168,8 @@ function FeedPost({ post: p, me }: { post: FeedPostVM; me: PersonVM }) {
             )}
           </p>
           <p className={styles.postMeta}>
-            {p.context.replace(/^·\s*/, "")} · {p.time}
+            {p.context ? `${p.context} · ` : ""}
+            {p.time}
           </p>
         </div>
         <button type="button" className={styles.more_btn} aria-label="More options">
@@ -399,70 +275,6 @@ function FeedPost({ post: p, me }: { post: FeedPostVM; me: PersonVM }) {
             </button>
           )}
         </form>
-      </div>
-    </article>
-  );
-}
-
-/* ------------------------------------------------------------------ Recap (reel-style) */
-
-function RecapCard({ recap: r, anchor }: { recap: RecapItemVM; anchor: boolean }) {
-  const [saved, setSaved] = useState(false);
-  return (
-    <article id={anchor ? "recaps" : undefined} className={cx(styles.post, styles.recap)}>
-      <header className={styles.postHead}>
-        <span className={styles.recapIcon} aria-hidden="true">
-          <Icon name="film" size={20} />
-        </span>
-        <div className={styles.postWho}>
-          <p className={styles.postName}>
-            <strong>Trending recap</strong>
-          </p>
-          <p className={styles.postMeta}>
-            {r.who} · {r.meta}
-          </p>
-        </div>
-      </header>
-      <MediaPlaceholder tone={r.tone} aspect="9 / 14" radius={0} align="between" className={styles.recapMedia}>
-        <div className={styles.recapTop}>
-          <Tag tone="overlay">{r.duration}</Tag>
-        </div>
-        <PlayDisc label={`Play “${r.title}”`} />
-        <p className={styles.recapTitle}>{r.title}</p>
-      </MediaPlaceholder>
-      <div className={styles.actionBar}>
-        <button type="button" className={styles.action} aria-label="Share">
-          <Icon name="share" size={22} />
-        </button>
-        <button
-          type="button"
-          className={cx(styles.action, styles.saveAction, saved && styles.saved)}
-          aria-pressed={saved}
-          aria-label={saved ? "Saved to wishlist" : `Save “${r.title}” to wishlist`}
-          onClick={() => setSaved((v) => !v)}
-        >
-          <Icon name="bookmark" size={22} fill={saved ? "currentColor" : "none"} />
-        </button>
-      </div>
-    </article>
-  );
-}
-
-/* ------------------------------------------------------------------ Story (long read) */
-
-function StoryCard({ story: s }: { story: StoryItemVM }) {
-  return (
-    <article className={cx(styles.post, styles.story)}>
-      <MediaPlaceholder tone={s.tone} aspect="16 / 9" radius={0} caption="[Cover photo]" />
-      <div className={styles.storyBody}>
-        <p className={styles.storyPlace}>
-          {s.place} · Story
-        </p>
-        <h3 className={styles.storyTitle}>{s.title}</h3>
-        <p className={styles.storyBlurb}>{s.blurb}</p>
-        <p className={styles.postMeta}>
-          {s.who} · {s.read} · ★ {s.rating}
-        </p>
       </div>
     </article>
   );

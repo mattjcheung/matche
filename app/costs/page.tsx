@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { Card, Display, Eyebrow, Muted, PageShell, StatTile } from "@/components";
+import { ButtonLink, Card, Display, Eyebrow, Muted, PageShell, StatTile } from "@/components";
 import { getCostSummary } from "@/lib/data/queries/costs";
-import { getActiveTrip, listTripPeople } from "@/lib/data/queries/trips";
+import { findCostsTrip, listTripPeople } from "@/lib/data/queries/trips";
 import { AddExpense } from "./AddExpense";
 import { ExpenseTable } from "./ExpenseTable";
 import { SettleUp } from "./SettleUp";
 import styles from "./page.module.css";
-import { loadDb } from "@/lib/data/db";
+import { loadDb, viewer } from "@/lib/data/db";
 import { needsFor } from "@/lib/data/queries/needs";
 import { formatMoney } from "@/lib/format";
 
@@ -15,22 +15,55 @@ export const metadata: Metadata = { title: "Cost tracker" };
 /** Bar colours for "Where the money went", in category order. */
 const CATEGORY_COLORS = ["var(--color-primary)", "var(--color-primary-mid)", "var(--color-accent)", "var(--color-ink)", "var(--color-ink-placeholder)"];
 
+const LEDE = "Matche never moves money. Log who paid for what, see who owes whom, then settle up however you like and mark it done.";
+
+/** Costs with no trips yet: everything at zero, and a way to start one. */
+function EmptyCosts() {
+  const zero = formatMoney(0, "AUD");
+  return (
+    <PageShell viewer={viewer()}>
+      <div>
+        <Display as="h1" size="page">
+          Cost tracker
+        </Display>
+        <Muted className={styles.lede}>{LEDE}</Muted>
+      </div>
+
+      <section aria-label="Summary" className={styles.summary}>
+        <StatTile labelFirst tone="primary" size="lg" label="Owed to you" value={zero} note="All square" />
+        <StatTile labelFirst tone="accent" size="lg" label="You owe" value={zero} note="All square" />
+        <StatTile labelFirst size="lg" label="Group spend so far" value={zero} note="0 expenses" />
+        <StatTile labelFirst size="lg" label="Your share" value={zero} note="of the group spend" />
+      </section>
+
+      <Card as="section" aria-labelledby="none-h" dashed padding="lg" gap={12}>
+        <Display as="h2" size="sm" id="none-h">
+          No costs yet
+        </Display>
+        <Muted size={14}>Expenses belong to a trip. Once you’ve started one, add what you spend and split it here.</Muted>
+        <ButtonLink href="/trips/new" className={styles.alignStart}>
+          Start a trip
+        </ButtonLink>
+      </Card>
+    </PageShell>
+  );
+}
+
 export default async function CostsPage({ searchParams }: PageProps<"/costs">) {
   await loadDb(needsFor("costs", "trips"));
-  const trip = getActiveTrip((await searchParams).trip, { undated: true });
+  const trip = findCostsTrip((await searchParams).trip);
+  if (!trip) return <EmptyCosts />;
   const c = getCostSummary(trip.id);
 
   return (
-    <PageShell>
+    <PageShell viewer={viewer()}>
       <div className={styles.head}>
         <div>
           <Eyebrow className={styles.eyebrow}>{trip.name}</Eyebrow>
           <Display as="h1" size="page">
             Cost tracker
           </Display>
-          <Muted className={styles.lede}>
-            Matche never moves money. Log who paid for what, see who owes whom, then settle up however you like and mark it done.
-          </Muted>
+          <Muted className={styles.lede}>{LEDE}</Muted>
         </div>
         <AddExpense tripId={trip.id} people={listTripPeople(trip.id)} currency={c.currency} currencyLocked={c.expenseCount > 0 || c.settlements.length > 0} />
       </div>

@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cx } from "@/lib/cx";
-import { UserButton } from "@clerk/nextjs";
+import { Avatar, type AvatarProps } from "./Avatar";
 import { Icon, LogoMark } from "./Icon";
 import styles from "./SiteHeader.module.css";
 
 const NAV = [
-  { href: "/home", label: "Discover", match: (p: string) => p.startsWith("/home") },
+  { href: "/home", label: "Feed", match: (p: string) => p.startsWith("/home") },
+  { href: "/discover", label: "Discover", match: (p: string) => p.startsWith("/discover") },
   { href: "/trips", label: "Trips", match: (p: string) => p.startsWith("/trips") },
   { href: "/calendar", label: "Calendar", match: (p: string) => p.startsWith("/calendar") },
   { href: "/costs", label: "Costs", match: (p: string) => p.startsWith("/costs") },
@@ -16,12 +17,15 @@ const NAV = [
 ];
 
 export interface SiteHeaderProps {
+  /** The signed-in user (`viewer()`); null while the page is still loading. */
+  viewer: Pick<AvatarProps, "initials" | "tone" | "fg"> | null;
   /** Unread notification count; the bell shows only when provided. */
   notifications?: number;
 }
 
-export function SiteHeader({ notifications }: SiteHeaderProps) {
+export function SiteHeader({ viewer, notifications }: SiteHeaderProps) {
   const pathname = usePathname() ?? "/";
+  const onProfile = pathname === "/me";
   return (
     <header className={styles.header} data-site-header>
       <div className={styles.inner}>
@@ -55,13 +59,15 @@ export function SiteHeader({ notifications }: SiteHeaderProps) {
               {notifications > 0 && <span className={styles.dot} />}
             </button>
           )}
-          <span className={cx(styles.me, pathname.startsWith("/me") && styles.meActive)}>
-            <UserButton appearance={{ elements: { avatarBox: { width: 44, height: 44 } } }}>
-              <UserButton.MenuItems>
-                <UserButton.Link label="Your profile" href="/me" labelIcon={<Icon name="user" size={16} />} />
-              </UserButton.MenuItems>
-            </UserButton>
-          </span>
+          <Link
+            href="/me"
+            aria-label="Your profile"
+            title="Your profile"
+            aria-current={onProfile ? "page" : undefined}
+            className={cx(styles.me, onProfile && styles.meActive)}
+          >
+            <Avatar initials={viewer?.initials ?? ""} tone={viewer?.tone ?? "var(--color-border)"} fg={viewer?.fg} size={44} />
+          </Link>
         </div>
       </div>
     </header>

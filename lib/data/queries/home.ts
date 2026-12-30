@@ -1,8 +1,11 @@
 import type { Post, PostKind, PostMedia, Trip } from "../types";
 import { getNextTrip, getTripMembers, listMyTrips, daysUntilTrip, tripDatesLabel, tripStatusLine, STAGE_LABEL, STAGE_TONE } from "./trips";
 import { countTodosDueSoon } from "./ontrip";
-import { db, me, getUser } from "../db";
+import { listFriendIds } from "./friends";
+import { appToday, db, me, getUser } from "../db";
 import { nowFor } from "../clock";
+import { tripPosting } from "../posting";
+import { daysBetween } from "@/lib/format";
 
 /* ------------------------------------------------------------------------ */
 /* View models – plain serialisable objects handed to client components.     */
@@ -20,8 +23,8 @@ export interface FeedPostVM {
   id: string;
   kind: PostKind;
   author: PersonVM;
-  /** "· Day 3 · Ubud, Bali" */
-  context: string;
+  /** "Day 3 · Ubud, Bali"; null when there's nothing to add. */
+  context: string | null;
   time: string;
   body: string;
   emphasis: Post["emphasis"];
@@ -50,22 +53,22 @@ export function relativeTime(iso: string): string {
   return `${Math.round(hours / 24)} days ago`;
 }
 
-function postContext(p: Post): string {
+function postContext(p: Post): string | null {
   switch (p.kind) {
     case "live":
-      return `· Day ${p.trip_day} · ${p.place}`;
+      return [p.trip_day && `Day ${p.trip_day}`, p.place].filter(Boolean).join(" · ") || null;
     case "review":
-      return "· finished a trip";
-    case "question":
-      return "· asking the community";
+      return "Finished a trip";
     default:
-      return "· not on a trip";
+      return null;
   }
 }
 
+/** Posts by you and your friends, newest first. */
 export function listFeed(): FeedPostVM[] {
-  // Curated order for now; becomes a ranked query once the feed is live.
-  return [...db().posts]
+  const authors = new Set([me(), ...listFriendIds()]);
+  return db()
+    .posts.filter((p) => authors.has(p.author_id))
     .sort((a, b) => (a.created_at < b.created_at ? 1 : -1))
     .map((p) => ({
       id: p.id,
@@ -88,6 +91,29 @@ export function listFeed(): FeedPostVM[] {
 
 export function getCurrentUserVM(): PersonVM {
   return person(me());
+}
+
+/** The trip-based posts you can write today, on top of general posts and questions. */
+export interface PostingOptionsVM {
+  live: { tripId: string; tripName: string; day: number; places: string[] } | null;
+  review: { tripId: string; tripName: string } | null;
+}
+
+export function getPostingOptions(): PostingOptionsVM {
+  const today = appToday();
+  const mine = listMyTrips();
+  const reviewed = new Set(db().posts.filter((p) => p.author_id === me() && p.kind === "review").map((p) => p.trip_id));
+  // If trips overlap, the one that started last is where you are now.
+  const live = mine
+    .filter((t) => tripPosting(t, today) === "live")
+    .sort((a, b) => b.start_date!.localeCompare(a.start_date!))[0];
+  const review = mine
+    .filter((t) => tripPosting(t, today) === "review" && !reviewed.has(t.id))
+    .sort((a, b) => b.end_date!.localeCompare(a.end_date!))[0];
+  return {
+    live: live ? { tripId: live.id, tripName: live.name, day: daysBetween(live.start_date!, today) + 1, places: live.places } : null,
+    review: review ? { tripId: review.id, tripName: review.name } : null,
+  };
 }
 
 export interface NextTripVM {
@@ -150,36 +176,6 @@ export function listTripCards(): TripCardVM[] {
 }
 
 export function listFriendsRightNow() {
-  return db().friendActivity.map((a) => ({ id: a.id, person: person(a.user_id), action: a.action, meta: a.meta }));
-}
-
-export function getTravellerOverlap() {
-  const next = getNextTrip();
-  return db().travellerOverlaps.find((o) => o.trip_id === next?.id) ?? null;
-}
-
-const compact = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, "")}k` : String(n));
-
-export function listFeaturedRecaps() {
-  return db().featuredRecaps.map((r) => {
-    const a = getUser(r.author_id);
-    const who = a.name.includes("&") ? a.name : `${a.short_name} ${a.name.split(" ")[1]?.[0] ?? ""}.`;
-    return { id: r.id, title: r.title, who, meta: `${r.country} · ${compact(r.save_count)} saves`, duration: r.duration_label, tone: r.cover_tone };
-  });
-}
-
-export function listStories() {
-  return db().stories.map((s) => {
-    const a = getUser(s.author_id);
-    return {
-      id: s.id,
-      place: s.place,
-      title: s.title,
-      blurb: s.blurb,
-      who: `${a.short_name} ${a.name.split(" ")[1]?.[0] ?? ""}.`,
-      read: `${s.read_minutes} min read`,
-      rating: s.rating.toFixed(1),
-      tone: s.cover_tone,
-    };
-  });
+  const friends = new Set(listFriendIds());
+  return db().friendActivity.filter((a) => friends.has(a.user_id)).map((a) => ({ id: a.id, person: person(a.user_id), action: a.action, meta: a.meta }));
 }

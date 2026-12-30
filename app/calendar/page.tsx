@@ -6,7 +6,7 @@ import { cx } from "@/lib/cx";
 import { HomeCountry } from "./HomeCountry";
 import { MonthGrid } from "./MonthGrid";
 import styles from "./page.module.css";
-import { appToday, loadDb } from "@/lib/data/db";
+import { appToday, loadDb, viewer } from "@/lib/data/db";
 import { needsFor } from "@/lib/data/queries/needs";
 
 export const metadata: Metadata = { title: "Calendar" };
@@ -25,7 +25,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
   const title = trips.length === 1 ? trips[0].name : "Your calendar";
 
   return (
-    <PageShell row>
+    <PageShell viewer={viewer()} row>
       <aside className={styles.side}>
         {trips.length === 0 && (
           <Card as="section" aria-labelledby="none-h" dashed padding="lg" gap={12}>
@@ -69,6 +69,10 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
           <h2 id="key-h" className={styles.keyHeading}>
             Key
           </h2>
+          <div className={styles.keyRow}>
+            <span className={cx(styles.swatch, styles.place_ALL)} />
+            Universal holiday
+          </div>
           <div className={styles.keyRow}>
             <span className={cx(styles.swatch, styles.swHoliday)} />
             Public holiday

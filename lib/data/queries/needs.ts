@@ -28,28 +28,30 @@ export const NEEDS = {
     "tripReviews",
     "trips"
   ],
+  "discover": [
+    "featuredRecaps"
+  ],
   "friends": [
     "friendHighlights",
     "friendships",
     "tripLocations",
     "tripMembers",
     "tripPrompts",
-    "trips",
-    "volunteerOpportunities",
-    "volunteerTripMatches"
+    "trips"
   ],
   "home": [
     "bookings",
-    "featuredRecaps",
     "friendActivity",
+    "friendHighlights",
+    "friendships",
     "journalEntries",
     "journalMedia",
     "postComments",
     "posts",
-    "stories",
     "todos",
-    "travellerOverlaps",
+    "tripLocations",
     "tripMembers",
+    "tripPrompts",
     "tripRecaps",
     "tripStopPlans",
     "tripStops",
@@ -85,15 +87,12 @@ export const NEEDS = {
     "friendHighlights",
     "friendJournalEntries",
     "friendships",
-    "travelGroups",
     "travelSummaries",
     "tripLocations",
     "tripMembers",
     "tripPrompts",
     "trips",
-    "visitedRegions",
-    "volunteerOpportunities",
-    "volunteerTripMatches"
+    "visitedRegions"
   ],
   "trip-planner": [
     "bookings",
@@ -121,6 +120,12 @@ export const NEEDS = {
   "trips": [
     "tripMembers",
     "trips"
+  ],
+  "volunteering": [
+    "tripMembers",
+    "trips",
+    "volunteerOpportunities",
+    "volunteerTripMatches"
   ]
 } as const satisfies Record<string, readonly TableKey[]>;
 

@@ -121,6 +121,12 @@ export function getUser(id: string): User {
   );
 }
 
+/** The signed-in user as shown by the avatar in the site header. */
+export function viewer(): { initials: string; tone: string; fg?: string } {
+  const u = getUser(me());
+  return { initials: u.initials, tone: u.tone, fg: u.tone_fg };
+}
+
 /** Take over the demo account if it's unclaimed, otherwise create a profile from Clerk. */
 async function createAccount(sb: ReturnType<typeof createServerSupabase>, userId: string) {
   const { data: claimed, error: claimError } = await sb.rpc("claim_demo_account");

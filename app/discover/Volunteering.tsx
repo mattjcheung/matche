@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button, Display, Eyebrow, Segmented, Tag } from "@/components";
-import type { VolunteeringData } from "@/lib/data/queries/friends";
+import type { VolunteeringData } from "@/lib/data/queries/volunteering";
 import styles from "./Volunteering.module.css";
 
 type View = "route" | "need";

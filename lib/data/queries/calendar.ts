@@ -1,5 +1,5 @@
 import { MONTHS_LONG, parseISODate } from "@/lib/format";
-import { COVERED_FROM, COVERED_TO, datesFor, PLACE_NAME, recognisePlace, type AuState, type ImportantDate, type PlaceCode } from "../important_dates";
+import { COVERED_FROM, COVERED_TO, datesFor, PLACE_NAME, recognisePlace, UNIVERSAL, type AuState, type DateScope, type ImportantDate, type PlaceCode } from "../important_dates";
 import type { Trip } from "../types";
 import { listMyTrips } from "./trips";
 import { listTodos } from "./ontrip";
@@ -122,14 +122,14 @@ export function getCalendar(trips: Trip[]): CalendarMonthVM[] {
 /* ---------------------------------------------- holidays & important dates */
 
 export interface PlaceDatesVM {
-  code: PlaceCode;
+  code: DateScope;
   name: string;
   home: boolean;
   dates: ImportantDate[];
 }
 
 export interface CalendarPlacesVM {
-  /** Home first, then each place on a current trip. */
+  /** Universal holidays, then home, then each place on a current trip. */
   places: PlaceDatesVM[];
   /** The user's home country as stored, "" if they haven't said. */
   homeCountry: string;
@@ -164,12 +164,15 @@ export function getCalendarPlaces(trips: Trip[]): CalendarPlacesVM {
   for (const t of trips) add([...(t.country ? [t.country] : []), ...t.places], false, t.country ?? t.name);
 
   return {
-    places: [...found].map(([code, { home, states }]) => ({
-      code,
-      name: home && states.size === 1 ? `${PLACE_NAME[code]} (${[...states][0]})` : PLACE_NAME[code],
-      home,
-      dates: datesFor(code, [...states]),
-    })),
+    places: [
+      { code: UNIVERSAL, name: "Everywhere", home: false, dates: datesFor(UNIVERSAL) },
+      ...[...found].map(([code, { home, states }]) => ({
+        code,
+        name: home && states.size === 1 ? `${PLACE_NAME[code]} (${[...states][0]})` : PLACE_NAME[code],
+        home,
+        dates: datesFor(code, [...states]),
+      })),
+    ],
     homeCountry: user.home_country,
     missing: [...missing],
     coveredFrom: COVERED_FROM,

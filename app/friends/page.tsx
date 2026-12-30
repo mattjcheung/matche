@@ -4,13 +4,11 @@ import { cx } from "@/lib/cx";
 import {
   getFriendsMap,
   getFriendTripColumns,
-  getVolunteering,
   type FriendTripColumnStage,
 } from "@/lib/data/queries/friends";
 import { FriendsMap } from "./FriendsMap";
-import { Volunteering } from "./Volunteering";
 import styles from "./page.module.css";
-import { loadDb } from "@/lib/data/db";
+import { loadDb, viewer } from "@/lib/data/db";
 import { needsFor } from "@/lib/data/queries/needs";
 
 export const metadata: Metadata = {
@@ -27,10 +25,9 @@ export default async function FriendsPage() {
   await loadDb(needsFor("friends"));
   const map = getFriendsMap();
   const columns = getFriendTripColumns();
-  const volunteering = getVolunteering();
 
   return (
-    <PageShell>
+    <PageShell viewer={viewer()}>
       <div className={styles.stack}>
         <FriendsMap data={map} />
 
@@ -77,8 +74,6 @@ export default async function FriendsPage() {
             ))}
           </div>
         </section>
-
-        <Volunteering data={volunteering} />
       </div>
     </PageShell>
   );
