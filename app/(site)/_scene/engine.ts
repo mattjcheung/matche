@@ -7,24 +7,37 @@ const VIEW_HEIGHT = 10;
 const FOV = 28;
 const SLAB_DEPTH = 0.16;
 const CONTOUR_GAPS = [0.05, 0.1];
+/** Width and height of the square the relief map covers, in outline units. */
+const RELIEF_SPAN = 1.5;
+/** World units from the start of one route dash to the next. */
+const DASH = 0.24;
+/** How far along each route its stops sit; the ends are hidden behind continents. */
+const STOPS = [0.32, 0.68];
 
 const vertexShader = /* glsl */ `
   varying vec2 vShape;
   varying vec3 vNormalView;
+  varying float vTop;
   void main() {
     vShape = position.xy;
+    vTop = step(0.9, normal.z);
     vNormalView = normalize(normalMatrix * normal);
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `;
 
-/** Folded facets fanning out from a corner, lit softly and finished with film grain. */
+/** Layers of cut paper that step up inland from the coast, finished with faint engraved lines. */
 const fragmentShader = /* glsl */ `
   uniform vec3 uColors[5];
-  uniform vec2 uPivot;
+  uniform sampler2D uRelief;
+  uniform vec2 uSeed;
   uniform float uGlow;
   varying vec2 vShape;
   varying vec3 vNormalView;
+  varying float vTop;
+
+  const float LAYERS = 6.0;
+  const vec2 TO_LIGHT = vec2(-0.54, 0.84);
 
   float hash(vec2 p) {
     p = fract(p * vec2(123.34, 456.21));
@@ -32,30 +45,80 @@ const fragmentShader = /* glsl */ `
     return fract(p.x * p.y);
   }
 
-  vec3 pick(float i) {
-    int k = int(mod(i, 5.0));
-    if (k == 0) return uColors[0];
-    if (k == 1) return uColors[1];
-    if (k == 2) return uColors[2];
-    if (k == 3) return uColors[3];
-    return uColors[4];
+  float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+    return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+  }
+
+  /** Height in layers: 0 at the coast, rising inland with some natural wander. */
+  float relief(vec2 p) {
+    float inland = max(texture2D(uRelief, p / ${RELIEF_SPAN.toFixed(2)} + 0.5).r, 0.0);
+    float wander = noise(p * 4.5 + uSeed) * 0.7 + noise(p * 10.0 + uSeed) * 0.3;
+    return min(inland * LAYERS * (0.62 + 0.75 * wander), LAYERS - 0.01);
+  }
+
+  vec3 layerColor(float layer) {
+    float at = clamp(layer / (LAYERS - 1.0), 0.0, 1.0) * 4.0;
+    int k = int(min(floor(at), 3.0));
+    vec3 low = k == 0 ? uColors[0] : k == 1 ? uColors[1] : k == 2 ? uColors[2] : uColors[3];
+    vec3 high = k == 0 ? uColors[1] : k == 1 ? uColors[2] : k == 2 ? uColors[3] : uColors[4];
+    return mix(low, high, at - float(k));
   }
 
   void main() {
-    vec2 d = vShape - uPivot;
-    float fan = atan(d.y, d.x) * 3.4 + length(d) * 0.35;
-    float facet = floor(fan);
-    float across = fract(fan);
-    vec3 color = mix(pick(facet), pick(facet + 1.0), smoothstep(0.0, 1.0, across) * 0.75);
-    color *= mix(0.72, 1.12, across);
+    float height = relief(vShape);
+    float layer = floor(height);
+    float above = height - layer;
+    float soft = max(fwidth(height), 0.0001);
+
+    // Blend over one pixel so the cut edges stay smooth.
+    vec3 color = mix(layerColor(max(layer - 1.0, 0.0)), layerColor(layer), clamp(above / soft, 0.0, 1.0));
+
+    // The next layer up shades this one on the side away from the light.
+    float shade = 0.0;
+    for (int i = 1; i <= 4; i++) {
+      shade += smoothstep(0.0, 0.12, relief(vShape + TO_LIGHT * 0.006 * float(i)) - layer - 1.0);
+    }
+    color *= 1.0 - 0.4 * vTop * shade / 4.0;
+
+    // And its lit side catches a thin highlight along the cut.
+    float facing = smoothstep(0.0, 0.05, height - relief(vShape + TO_LIGHT * 0.008));
+    float rim = layer > 0.5 ? 1.0 - smoothstep(1.0, 2.5, above / soft) : 0.0;
+    color += vTop * rim * facing * 0.14;
+
+    // Engraved lines bend with the relief, and fade out before they get fine enough to shimmer.
+    float line = (vShape.y + sin(vShape.x * 9.0 + uSeed.x) * 0.018) * 85.0 + height * 0.7;
+    float etched = smoothstep(0.55, 0.95, abs(fract(line) - 0.5) * 2.0);
+    color *= 1.0 - 0.09 * vTop * etched * (1.0 - smoothstep(0.18, 0.34, fwidth(line)));
 
     vec3 n = normalize(vNormalView);
     float light = max(dot(n, normalize(vec3(-0.45, 0.7, 0.75))), 0.0);
     color *= 0.55 + 0.62 * light;
-    color += pow(max(dot(n, normalize(vec3(-0.3, 0.55, 1.0))), 0.0), 24.0) * 0.1;
+    color += pow(max(dot(n, normalize(vec3(-0.3, 0.55, 1.0))), 0.0), 24.0) * 0.06;
     color += uGlow * 0.08;
-    color += (hash(floor(gl_FragCoord.xy)) - 0.5) * 0.13;
     gl_FragColor = vec4(color, 1.0);
+  }
+`;
+
+const dashVertexShader = /* glsl */ `
+  varying float vAlong;
+  void main() {
+    vAlong = uv.x;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const dashFragmentShader = /* glsl */ `
+  uniform vec3 uColor;
+  uniform float uDashes;
+  varying float vAlong;
+  void main() {
+    float at = vAlong * uDashes;
+    float soft = fwidth(at);
+    float dash = 1.0 - smoothstep(0.27 - soft, 0.27 + soft, abs(fract(at) - 0.5));
+    gl_FragColor = vec4(uColor, dash * 0.7);
   }
 `;
 
@@ -98,6 +161,51 @@ function contour(points: THREE.Vector2[], gap: number) {
     ring = ring.map((p, i) => p.clone().multiplyScalar(2).add(ring[(i + 1) % ring.length]).add(ring[(i - 1 + ring.length) % ring.length]).divideScalar(4));
   }
   return new THREE.CatmullRomCurve3(ring.map((p) => new THREE.Vector3(p.x, p.y, 0)), true, "centripetal");
+}
+
+/**
+ * How far inland each point is, from 0 at the coast to 1 at the deepest point
+ * (negative at sea). The shader cuts this into layers.
+ */
+function reliefTexture(shapes: THREE.Vector2[][]) {
+  const px = 80;
+  let field = new Float32Array(px * px);
+  for (let row = 0; row < px; row++) {
+    for (let col = 0; col < px; col++) {
+      const x = ((col + 0.5) / px - 0.5) * RELIEF_SPAN;
+      const y = ((row + 0.5) / px - 0.5) * RELIEF_SPAN;
+      let nearest = Infinity;
+      let inside = false;
+      for (const pts of shapes) {
+        for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+          const a = pts[j];
+          const b = pts[i];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const t = Math.min(1, Math.max(0, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+          nearest = Math.min(nearest, (x - a.x - dx * t) ** 2 + (y - a.y - dy * t) ** 2);
+          if (a.y > y !== b.y > y && x < a.x + ((y - a.y) / dy) * dx) inside = !inside;
+        }
+      }
+      field[row * px + col] = Math.sqrt(nearest) * (inside ? 1 : -1);
+    }
+  }
+  // Round off the sharp ridges where opposite coasts are equally far away.
+  for (let pass = 0; pass < 2; pass++) {
+    const from = field;
+    field = from.map((v, i) => {
+      const col = i % px;
+      const row = (i - col) / px;
+      if (!col || !row || col === px - 1 || row === px - 1) return v;
+      return (v * 4 + from[i - 1] + from[i + 1] + from[i - px] + from[i + px]) / 8;
+    });
+  }
+  const deepest = field.reduce((most, v) => Math.max(most, v), 0.001);
+  const data = Uint16Array.from(field, (v) => THREE.DataUtils.toHalfFloat(v / deepest));
+  const texture = new THREE.DataTexture(data, px, px, THREE.RedFormat, THREE.HalfFloatType);
+  texture.minFilter = texture.magFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
 }
 
 /** A blurred silhouette that sits behind the slab as its shadow. */
@@ -143,7 +251,8 @@ function buildContinent(place: Placement, index: number): Body {
     fragmentShader,
     uniforms: {
       uColors: { value: palette.map(srgb) },
-      uPivot: { value: new THREE.Vector2(-0.28, -0.62) },
+      uRelief: { value: reliefTexture(shapes) },
+      uSeed: { value: new THREE.Vector2(index * 3.7 + 1.3, index * 5.1 + 2.9) },
       uGlow: glow,
     },
   });
@@ -189,6 +298,7 @@ function disposeTree(root: THREE.Object3D) {
     o.geometry.dispose();
     for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
       if (m instanceof THREE.MeshBasicMaterial) m.map?.dispose();
+      if (m instanceof THREE.ShaderMaterial) m.uniforms.uRelief?.value.dispose();
       m.dispose();
     }
   });
@@ -250,10 +360,10 @@ export function startScene(canvas: HTMLCanvasElement, host: HTMLElement, name: S
     }
     const holder = new THREE.Group();
     holder.name = "routes";
-    routes = layout.routes.map(([from, to], i) => {
+    routes = layout.routes.map(([from, to, bend], i) => {
       const a = bodies[from].group.position;
       const b = bodies[to].group.position;
-      const bow = (i % 2 ? 1 : -1) * VIEW_HEIGHT * 0.2;
+      const bow = VIEW_HEIGHT * (bend ?? (i % 2 ? 0.2 : -0.2));
       const curve = new THREE.CatmullRomCurve3([
         a.clone().setZ(-1),
         a.clone().lerp(b, 0.3).add(new THREE.Vector3(0, bow, -1.2)),
@@ -263,10 +373,25 @@ export function startScene(canvas: HTMLCanvasElement, host: HTMLElement, name: S
       const color = PALETTES[bodies[to].place.id][2];
       holder.add(
         new THREE.Mesh(
-          new THREE.TubeGeometry(curve, 120, 0.009, 5),
-          new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.45 }),
+          new THREE.TubeGeometry(curve, 160, 0.014, 6),
+          new THREE.ShaderMaterial({
+            vertexShader: dashVertexShader,
+            fragmentShader: dashFragmentShader,
+            uniforms: { uColor: { value: srgb(color) }, uDashes: { value: Math.round(curve.getLength() / DASH) } },
+            transparent: true,
+            depthWrite: false,
+          }),
         ),
       );
+      for (const at of STOPS) {
+        const stop = new THREE.Group();
+        const centre = new THREE.Mesh(new THREE.CircleGeometry(0.055, 32), new THREE.MeshBasicMaterial({ color: "#ffffff" }));
+        centre.position.z = 0.01;
+        stop.add(new THREE.Mesh(new THREE.CircleGeometry(0.09, 32), new THREE.MeshBasicMaterial({ color })), centre);
+        curve.getPointAt(at, stop.position);
+        stop.position.z += 0.03; // clear of the line, which has some thickness
+        holder.add(stop);
+      }
       const dot = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 12), new THREE.MeshBasicMaterial({ color }));
       holder.add(dot);
       return { curve, dot, offset: i / layout.routes.length };

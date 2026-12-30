@@ -1,15 +1,15 @@
 import type { ContinentId } from "./outlines";
 
-/** Five colours per continent, spread across its facets like folded paper. */
+/** Five colours per continent, layered from the coast to the highest ground. */
 export type Palette = readonly [string, string, string, string, string];
 
 /** Scene-only colours. WebGL can't read CSS variables, so they live here. */
 export const PALETTES: Record<ContinentId, Palette> = {
-  africa: ["#7a1f3d", "#c8342f", "#f08a24", "#f7c948", "#a32a52"],
-  southAmerica: ["#0b3f4a", "#0f7f86", "#2fb5a5", "#0b5f5b", "#8fd6b4"],
-  northAmerica: ["#2b3a8f", "#5b5bd6", "#8d7be8", "#e58fb3", "#3f4fb5"],
-  eurasia: ["#8a3b12", "#e0662f", "#f6a15b", "#d13f5a", "#f3c26b"],
-  australia: ["#b3341f", "#ef6b3a", "#1d8a8a", "#f2b441", "#7a2350"],
+  africa: ["#54243f", "#8d3f45", "#bd6240", "#d6973f", "#eac77c"],
+  southAmerica: ["#1f4a2c", "#37703a", "#5f9646", "#94ba5e", "#cfdd98"],
+  northAmerica: ["#2b3a8f", "#3f4fb5", "#5b5bd6", "#8d7be8", "#e58fb3"],
+  eurasia: ["#8a3b12", "#d13f5a", "#e0662f", "#f6a15b", "#f3c26b"],
+  australia: ["#7a2350", "#b3341f", "#ef6b3a", "#f2b441", "#1d8a8a"],
 };
 
 export interface Placement {
@@ -29,8 +29,8 @@ export interface SceneLayout {
   wide: ReadonlyArray<Placement>;
   /** Used when the scene is taller than it is wide (phones). */
   tall: ReadonlyArray<Placement>;
-  /** Flight paths between placements, by index into the active list. */
-  routes: ReadonlyArray<readonly [number, number]>;
+  /** Flight paths between placements, by index into the active list, with an optional bend (up is positive) as a share of the scene height. */
+  routes: ReadonlyArray<readonly [from: number, to: number, bend?: number]>;
 }
 
 export type SceneName = "home" | "howItWorks" | "about" | "contact" | "auth";
@@ -51,7 +51,7 @@ export const LAYOUTS: Record<SceneName, SceneLayout> = {
       { id: "northAmerica", x: 0.05, y: 0.84, z: -0.8, size: 0.24, tilt: [0.35, 0.3, 0.05] },
       { id: "eurasia", x: -0.6, y: -0.74, z: -0.2, size: 0.34, tilt: [-0.45, 0.25, 0.04] },
     ],
-    routes: [[1, 0], [4, 2], [3, 0]],
+    routes: [[1, 0], [4, 2, -0.32], [3, 2, 0.04]],
   },
   howItWorks: {
     wide: [

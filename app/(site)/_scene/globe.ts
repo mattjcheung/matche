@@ -4,7 +4,7 @@ import { OUTLINES, type LonLat } from "./outlines";
 /** Scene-only colours, after the logo: a teal world with clay routes. */
 const OCEAN = "#d3e8e3";
 const GRID = "rgba(11, 95, 91, 0.13)";
-const LAND = ["#0b5f5b", "#0f7f86", "#2a9d92", "#17706b", "#4fae9f"];
+const LAND = ["#0b5f5b", "#17706b", "#0f7f86", "#2a9d92", "#4fae9f"];
 const CLAY = "#d9541e";
 
 /** Islands the big outlines leave out; without them the globe looks bare. */
@@ -77,7 +77,7 @@ function worldTexture() {
     ctx.stroke();
 
     const shapes = [...Object.values(OUTLINES).flatMap((o) => o.shapes), ...ISLANDS];
-    shapes.forEach((shape, n) => {
+    shapes.forEach((shape) => {
       const curve = new THREE.CatmullRomCurve3(
         shape.map(([lon, lat]) => new THREE.Vector3(((lon + 180) / 360) * w, ((90 - lat) / 180) * h, 0)),
         true,
@@ -85,7 +85,8 @@ function worldTexture() {
       );
       const points = curve.getPoints(shape.length * 5);
       const box = new THREE.Box3().setFromPoints(points);
-      const pivot = new THREE.Vector2(box.min.x + (box.max.x - box.min.x) * 0.3, box.max.y);
+      const size = box.getSize(new THREE.Vector3());
+      const step = Math.min(17, Math.min(size.x, size.y) * 0.07);
       // Drawn three times so anything crossing the date line wraps around.
       for (const shift of [-w, 0, w]) {
         ctx.save();
@@ -94,14 +95,15 @@ function worldTexture() {
         points.forEach((p, i) => ctx[i ? "lineTo" : "moveTo"](p.x, p.y));
         ctx.closePath();
         ctx.clip();
-        // Folded facets, like the continents in the hero.
-        const facets = 14;
-        for (let i = 0; i < facets; i++) {
-          ctx.fillStyle = LAND[(i + n) % LAND.length];
-          ctx.beginPath();
-          ctx.moveTo(pivot.x, pivot.y);
-          ctx.arc(pivot.x, pivot.y, w, (i / facets) * TURN, ((i + 1) / facets) * TURN + 0.01);
-          ctx.fill();
+        // Layers stepping up from the coast, like the continents in the hero.
+        // Each stroke covers the coast side of the one before it.
+        ctx.fillStyle = LAND[LAND.length - 1];
+        ctx.fill();
+        ctx.lineJoin = "round";
+        for (let i = LAND.length - 2; i >= 0; i--) {
+          ctx.strokeStyle = LAND[i];
+          ctx.lineWidth = (i + 1) * step * 2;
+          ctx.stroke();
         }
         ctx.restore();
       }
