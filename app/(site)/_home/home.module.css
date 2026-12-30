@@ -1,3 +1,9 @@
+/* Stops short of the fold so the next section peeks in. */
+.hero.hero {
+  min-height: 86svh;
+  padding-bottom: var(--space-16);
+}
+
 .heroAction {
   margin-top: var(--space-16);
 }

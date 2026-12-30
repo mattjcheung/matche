@@ -57,7 +57,7 @@ export function FeatureDeck() {
   }, []);
 
   return (
-    <section aria-labelledby="features-h" className={site.section}>
+    <section aria-labelledby="features-h" className={cx(site.section, styles.section)}>
       <div className={site.sectionHead}>
         <h2 id="features-h" className={site.title}>
           One trip, start to finish

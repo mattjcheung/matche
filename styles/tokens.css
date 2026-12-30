@@ -107,6 +107,7 @@
 
   /* ---------- Public site (landing, how it works, about, contact) ---------- */
   --color-paper: #fbfaf4;         /* warm page ground */
+  --color-paper-deep: #f3f0e5;    /* band that stands apart from it */
   --shadow-float: 0 30px 60px -30px rgba(19, 32, 29, 0.4);
   --text-editorial-hero: clamp(44px, 6.6vw, 88px);
   --text-editorial-title: clamp(34px, 4.6vw, 60px);

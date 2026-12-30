@@ -1,3 +1,8 @@
+/* Sits closer to the band above than ordinary sections do. */
+.section.section {
+  padding-top: clamp(40px, 5vw, 72px);
+}
+
 .deck {
   --mx: 0;
   --my: 0;

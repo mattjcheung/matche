@@ -1,5 +1,6 @@
 .why {
-  padding: clamp(64px, 9vw, 128px) var(--page-gutter);
+  padding: clamp(40px, 5vw, 72px) var(--page-gutter);
+  background: var(--color-paper-deep);
 }
 
 .title {
@@ -24,7 +25,7 @@
 .logo {
   width: 0.8em;
   height: 0.8em;
-  margin-right: 0.16em;
+  margin-left: 0.16em;
 }
 
 .logo svg {
@@ -38,7 +39,7 @@
   flex-direction: column;
   gap: var(--space-10);
   max-width: 38em;
-  margin: var(--space-14) auto 0;
+  margin: var(--space-11) auto 0;
   font-size: var(--text-lg);
   line-height: 1.6;
   color: var(--color-ink-2);

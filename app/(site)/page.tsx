@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function LandingPage() {
   return (
     <>
-      <section aria-labelledby="hero-h" className={`${site.hero} ${site.heroFull}`}>
+      <section aria-labelledby="hero-h" className={`${site.hero} ${styles.hero}`}>
         <ContinentScene name="home" />
         <h1 id="hero-h" className={site.heroTitle}>
           The travel website that gets you there

@@ -33,10 +33,10 @@ export function WhyMatche() {
           <FloatingWord text="Why" from={0} />
         </span>
         <span aria-hidden="true" className={styles.word}>
-          <span className={`${styles.float} ${styles.logo}`} style={{ "--i": 3 } as CSSProperties}>
+          <FloatingWord text="Matche?" from={3} />
+          <span className={`${styles.float} ${styles.logo}`} style={{ "--i": 10 } as CSSProperties}>
             <LogoMark />
           </span>
-          <FloatingWord text="Matche?" from={4} />
         </span>
       </h2>
       <div className={styles.copy}>
