@@ -1,8 +1,7 @@
 import { daysBetween, MONTHS_SHORT, parseISODate } from "@/lib/format";
 import type { Trip } from "../types";
-import { db, me, getUser } from "../db";
-import { APP_TODAY } from "../clock";
-import { daysUntilTrip, getTripMembers, listMyTrips, tripDatesLabel, STAGE_LABEL, STAGE_TONE } from "./trips";
+import { appToday, db, me, getUser } from "../db";
+import { daysUntilTrip, getTripMembers, listMyTrips, tripDatesLabel, tripStatusLine, STAGE_LABEL, STAGE_TONE } from "./trips";
 
 /**
  * Trips dashboard (`/trips`) queries: every trip the user is on, split into
@@ -49,8 +48,8 @@ export interface DashboardTripVM {
 const PHASE_TONES = ["#3D5A52", "#31455E", "#6B4A2B", "#5A3A47", "#2E4A45", "#394B6A", "#6E5432"];
 
 function phaseOf(t: Trip): TripPhase {
-  if (t.stage === "completed" || (t.end_date && t.end_date < APP_TODAY)) return "past";
-  if (t.stage === "travelling" || (t.start_date && t.end_date && t.start_date <= APP_TODAY && t.end_date >= APP_TODAY)) return "now";
+  if (t.stage === "completed" || (t.end_date && t.end_date < appToday())) return "past";
+  if (t.stage === "travelling" || (t.start_date && t.end_date && t.start_date <= appToday() && t.end_date >= appToday())) return "now";
   if (t.start_date) return "upcoming";
   return "dreaming";
 }
@@ -79,7 +78,7 @@ function whenLabel(t: Trip, phase: TripPhase): string {
     return `${MONTHS_SHORT[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
   }
   if (phase === "now" && t.start_date && t.end_date) {
-    return `Day ${daysBetween(t.start_date, APP_TODAY) + 1} of ${daysBetween(t.start_date, t.end_date) + 1}`;
+    return `Day ${daysBetween(t.start_date, appToday()) + 1} of ${daysBetween(t.start_date, t.end_date) + 1}`;
   }
   const days = daysUntilTrip(t);
   if (days !== null && days > 0) return days === 1 ? "Tomorrow" : `In ${days} days`;
@@ -104,7 +103,7 @@ export function listDashboardTrips(userId: string = me()): DashboardTripVM[] {
       when: whenLabel(t, phase),
       route: t.places.join(" → "),
       progress: t.progress_pct,
-      status: t.status_line,
+      status: tripStatusLine(t, db().bookings.filter((b) => b.trip_id === t.id).length),
       members: getTripMembers(t.id).map((u) => ({ id: u.id, initials: u.initials, tone: u.tone, fg: u.tone_fg })),
       coverTone: review?.cover_tone ?? hashTone(t.id),
       rating: review ? review.rating.toFixed(1) : null,

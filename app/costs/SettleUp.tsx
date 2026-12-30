@@ -1,55 +1,64 @@
 "use client";
 
-import { useState } from "react";
-import { Button, Card, Display, Muted } from "@/components";
-import type { PairwiseDebt } from "@/lib/data/queries/costs";
+import { useState, useTransition } from "react";
+import { Button, Card, Display, Muted, RemoveButton } from "@/components";
+import { removeSettlement, settleUp } from "@/lib/actions";
+import type { PairwiseDebt, SettlementVM } from "@/lib/data/queries/costs";
+import type { CurrencyCode } from "@/lib/data/types";
 import styles from "./page.module.css";
 
-/**
- * Person-to-person balances with "mark as paid/received".
- * TODO(data): marking settled should insert a `settlements` row.
- */
-export function SettleUp({ debts }: { debts: PairwiseDebt[] }) {
-  const [settled, setSettled] = useState<string[]>([]);
-  const [nudged, setNudged] = useState<string[]>([]);
-  const open = debts.filter((d) => !settled.includes(d.personId));
+/** Person-to-person balances. Marking one as paid saves it for everyone on the trip. */
+export function SettleUp({ tripId, currency, debts, settlements }: { tripId: string; currency: CurrencyCode; debts: PairwiseDebt[]; settlements: SettlementVM[] }) {
+  const [error, setError] = useState<string | null>(null);
+  const [saving, startSave] = useTransition();
+
+  function settle(d: PairwiseDebt) {
+    setError(null);
+    startSave(async () => {
+      const res = await settleUp({ tripId, personId: d.personId, theyPaidMe: d.amount_cents > 0, amountCents: Math.abs(d.amount_cents), currency });
+      if (!res.ok) setError(res.error);
+    });
+  }
 
   return (
     <Card as="section" aria-labelledby="bal-h" padding="lg" gap={14}>
       <Display as="h2" size="sm" id="bal-h">
         Settle up
       </Display>
-      {open.map((d) =>
-        d.amount_cents > 0 ? (
-          <div key={d.personId} className={`${styles.debt} ${styles.debtIn}`}>
+      {debts.map((d) => {
+        const owedToMe = d.amount_cents > 0;
+        return (
+          <div key={d.personId} className={`${styles.debt} ${owedToMe ? styles.debtIn : styles.debtOut}`}>
             <p className={styles.debtText}>
-              <strong>{d.name}</strong> owes you <strong>{d.label}</strong>
+              {owedToMe ? (
+                <>
+                  <strong>{d.name}</strong> owes you <strong>{d.label}</strong>
+                </>
+              ) : (
+                <>
+                  You owe <strong>{d.name}</strong> <strong>{d.label}</strong>
+                </>
+              )}
             </p>
-            <div className={styles.debtActions}>
-              <Button variant="outline" size="md" className={styles.debtButton} disabled={nudged.includes(d.personId)} onClick={() => setNudged((n) => [...n, d.personId])}>
-                {nudged.includes(d.personId) ? "Nudge sent" : "Send a nudge"}
-              </Button>
-              <Button size="md" className={styles.debtButton} onClick={() => setSettled((s) => [...s, d.personId])}>
-                Mark as received
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <div key={d.personId} className={`${styles.debt} ${styles.debtOut}`}>
-            <p className={styles.debtText}>
-              You owe{" "}
-              <strong>
-                {d.name} {d.label}
-              </strong>
-            </p>
-            <Button variant="accent" size="md" className={`${styles.debtButton} ${styles.alignStart}`} onClick={() => setSettled((s) => [...s, d.personId])}>
-              Mark as paid
+            <Button variant={owedToMe ? "primary" : "accent"} className={`${styles.debtButton} ${styles.alignStart}`} disabled={saving} aria-busy={saving} onClick={() => settle(d)}>
+              {owedToMe ? "Mark as received" : "Mark as paid"}
             </Button>
           </div>
-        ),
+        );
+      })}
+      {debts.length === 0 && <p className={styles.debtText}>You’re all square with everyone.</p>}
+      {error && (
+        <p role="alert" className={styles.neg}>
+          {error}
+        </p>
       )}
-      {open.length === 0 && <p className={styles.debtText}>You’re all square with everyone.</p>}
-      <Muted size={13}>Shown person-to-person. Switch on “simplify debts” to settle the group in the fewest transfers.</Muted>
+      {settlements.map((s) => (
+        <div key={s.id} className={styles.settled}>
+          <span>{s.text}</span>
+          {s.mine && <RemoveButton what={s.text} onRemove={() => removeSettlement(s.id)} />}
+        </div>
+      ))}
+      <Muted size={13}>Matche only keeps the record. Pay each other however you like.</Muted>
     </Card>
   );
 }

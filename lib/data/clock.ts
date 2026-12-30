@@ -1,16 +1,10 @@
-/**
- * "Today" for date maths. Pinned so the demo data (friends mid-trip, "next trip
- * in 140 days") reads the way it was designed. Set MATCHE_TODAY=live to use
- * the real date, or any YYYY-MM-DD to pin a different day.
- */
-const pinned = process.env.MATCHE_TODAY;
-const live = pinned === "live";
-export const APP_TODAY: string =
-  live ? new Date().toISOString().slice(0, 10) : pinned && /^\d{4}-\d{2}-\d{2}$/.test(pinned) ? pinned : "2026-11-09";
+/** Set MATCHE_TODAY to a YYYY-MM-DD to pin "today", e.g. for screenshots. Otherwise it's the real date. */
+const env = process.env.MATCHE_TODAY;
+const pinned = env && /^\d{4}-\d{2}-\d{2}$/.test(env) ? env : null;
 
 /** Today where the traveller is. Falls back to UTC if the time zone is unknown. */
 export function todayIn(timeZone: string | null): string {
-  if (!live) return APP_TODAY;
+  if (pinned) return pinned;
   try {
     // sv-SE formats dates as YYYY-MM-DD.
     return new Intl.DateTimeFormat("sv-SE", { timeZone: timeZone ?? "UTC" }).format(new Date());
@@ -24,6 +18,7 @@ export function todayIn(timeZone: string | null): string {
  * things created since then (real posts), which use the real time.
  */
 export function nowFor(timestamp: number): number {
-  const pinnedNow = Date.parse(`${APP_TODAY}T19:00:00Z`);
-  return live || timestamp > pinnedNow ? Date.now() : pinnedNow;
+  if (!pinned) return Date.now();
+  const pinnedNow = Date.parse(`${pinned}T19:00:00Z`);
+  return timestamp > pinnedNow ? Date.now() : pinnedNow;
 }

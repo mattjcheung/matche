@@ -1,5 +1,5 @@
 import type { Post, PostKind, PostMedia, Trip } from "../types";
-import { getNextTrip, getTripMembers, listMyTrips, daysUntilTrip, tripDatesLabel, STAGE_LABEL, STAGE_TONE } from "./trips";
+import { getNextTrip, getTripMembers, listMyTrips, daysUntilTrip, tripDatesLabel, tripStatusLine, STAGE_LABEL, STAGE_TONE } from "./trips";
 import { countTodosDueSoon } from "./ontrip";
 import { db, me, getUser } from "../db";
 import { nowFor } from "../clock";
@@ -145,7 +145,7 @@ export function listTripCards(): TripCardVM[] {
     name: t.name,
     places: t.places.join(" · "),
     progress: t.progress_pct,
-    status: t.status_line,
+    status: tripStatusLine(t, db().bookings.filter((b) => b.trip_id === t.id).length),
   }));
 }
 

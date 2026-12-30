@@ -1,8 +1,7 @@
 import { daysBetween, formatDateRange } from "@/lib/format";
 import type { Trip, User } from "../types";
-import { db, me, getUser } from "../db";
+import { appToday, db, me, getUser } from "../db";
 import { redirect } from "next/navigation";
-import { APP_TODAY } from "../clock";
 
 /**
  * Trip queries. Each function maps 1:1 to a future SQL query, e.g.
@@ -26,11 +25,15 @@ export function getTripById(id: string): Trip | undefined {
 /**
  * The trip the Calendar, Costs, Journal and Recap screens show: your next
  * dated trip, else your most recent dated one. No dated trips → start one.
+ * Pass the page's `?trip=` value to show a particular trip of yours instead.
  */
-export function getActiveTrip(): Trip {
-  const dated = listMyTrips().filter((t) => t.start_date && t.end_date);
+export function getActiveTrip(slug?: string | string[], { undated = false } = {}): Trip {
+  const mine = listMyTrips();
+  const dated = mine.filter((t) => t.start_date && t.end_date);
+  const asked = slug && (undated ? mine : dated).find((t) => t.slug === slug);
+  if (asked) return asked;
   const t =
-    dated.filter((x) => x.end_date! >= APP_TODAY).sort((a, b) => (a.start_date! < b.start_date! ? -1 : 1))[0] ??
+    dated.filter((x) => x.stage !== "completed" && x.end_date! >= appToday()).sort((a, b) => (a.start_date! < b.start_date! ? -1 : 1))[0] ??
     dated.sort((a, b) => (a.end_date! < b.end_date! ? 1 : -1))[0];
   if (!t) redirect("/trips/new");
   return t;
@@ -39,7 +42,7 @@ export function getActiveTrip(): Trip {
 /** Next dated trip that hasn't started yet. */
 export function getNextTrip(userId: string = me()): Trip | undefined {
   return listMyTrips(userId)
-    .filter((t) => t.start_date && t.start_date >= APP_TODAY)
+    .filter((t) => t.stage !== "completed" && t.start_date && t.start_date >= appToday())
     .sort((a, b) => (a.start_date! < b.start_date! ? -1 : 1))[0];
 }
 
@@ -50,8 +53,25 @@ export function getTripMembers(tripId: string): User[] {
     .map((m) => getUser(m.user_id));
 }
 
+export interface TripPersonVM {
+  id: string;
+  /** Short name, or "You". */
+  name: string;
+  isMe: boolean;
+}
+
+export function listTripPeople(tripId: string): TripPersonVM[] {
+  return getTripMembers(tripId).map((u) => ({ id: u.id, name: u.id === me() ? "You" : u.short_name, isMe: u.id === me() }));
+}
+
+/** Trip card status: how many bookings there are, else the stored line. */
+export function tripStatusLine(trip: Trip, bookingCount: number): string {
+  if (bookingCount === 0 || trip.stage === "completed") return trip.status_line;
+  return `${bookingCount} booking${bookingCount === 1 ? "" : "s"} added`;
+}
+
 export function daysUntilTrip(trip: Trip): number | null {
-  return trip.start_date ? daysBetween(APP_TODAY, trip.start_date) : null;
+  return trip.start_date ? daysBetween(appToday(), trip.start_date) : null;
 }
 
 /** "29 Mar – 14 Apr 2027", or the free-text label for undated trips. */

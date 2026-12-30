@@ -33,10 +33,6 @@ insert into public.friendships (id, user_id, friend_id, status, created_at) valu
 on conflict do nothing;
 
 insert into public.trips (id, slug, owner_id, name, stage, date_mode, start_date, end_date, when_label, places, country, styles, budget, progress_pct, status_line, created_at) values
-  ('trip_japan', 'japan-with-the-crew', 'matthew', 'Japan with the crew', 'booked', 'exact', '2027-03-29', '2027-04-14', 'Mar – Apr 2027', array['Tokyo', 'Hakone', 'Kyoto', 'Osaka']::text[], 'Japan', array['Food', 'Culture']::text[], 'Mid-range', 78, '9 bookings synced · 3 to-dos', '2026-09-02T09:00:00Z'),
-  ('trip_tasmania', 'tasmania-road-trip', 'matthew', 'Tasmania road trip', 'planning', 'flex', null, null, 'Long weekend, dates TBC', array['Hobart', 'Freycinet', 'Cradle Mountain']::text[], 'Australia', array['Hiking']::text[], 'Mid-range', 35, 'Route drafted · nothing booked yet', '2026-10-01T09:00:00Z'),
-  ('trip_patagonia', 'patagonia-trek', 'matthew', 'Patagonia trek', 'idea', 'none', null, null, 'Someday', array['El Chaltén', 'Torres del Paine']::text[], null, array['Hiking']::text[], null, 10, '6 wishlist places · 2 friends have been', '2026-06-12T09:00:00Z'),
-  ('trip_iberia', 'portugal-and-spain', 'matthew', 'Portugal & Spain', 'idea', 'flex', null, null, 'Late 2027?', array['Lisbon', 'Porto', 'San Sebastián']::text[], null, array['Food']::text[], null, 5, 'Saved from 3 recaps', '2026-08-20T09:00:00Z'),
   ('trip_sophie_lisbon', 'sophie-lisbon', 'sophie', 'Lisbon', 'travelling', 'exact', '2026-11-06', '2026-11-14', '', array['Lisbon', 'Sintra']::text[], 'Portugal', array['Food', 'Culture']::text[], null, 100, '', '2026-08-14T09:00:00Z'),
   ('trip_samjo_dolomites', 'samjo-dolomites', 'samjo', 'Dolomites ski week', 'travelling', 'exact', '2026-11-05', '2026-11-16', '', array['Dolomites']::text[], 'Italy', array['Snow']::text[], null, 100, '', '2026-07-01T09:00:00Z'),
   ('trip_priya_seoul', 'priya-seoul', 'priya', 'Seoul', 'travelling', 'exact', '2026-11-08', '2026-11-13', '', array['Seoul']::text[], 'South Korea', array['Food']::text[], null, 100, '', '2026-09-20T09:00:00Z'),
@@ -49,24 +45,10 @@ insert into public.trips (id, slug, owner_id, name, stage, date_mode, start_date
   ('trip_hannah_nz', 'hannah-new-zealand', 'hannah', 'New Zealand', 'booked', 'exact', '2026-12-20', '2027-01-04', '', array['Christchurch', 'Queenstown']::text[], 'New Zealand', array[]::text[], null, 65, '', '2026-11-06T09:00:00Z'),
   ('trip_rosa_peru', 'rosa-peru', 'rosa', 'Peru', 'completed', 'exact', '2026-10-28', '2026-11-08', '', array['Lima', 'Cusco', 'Sacred Valley']::text[], 'Peru', array[]::text[], null, 100, '', '2026-06-01T09:00:00Z'),
   ('trip_jordan_tasmania', 'jordan-tasmania', 'jordan', 'Tasmania', 'completed', 'exact', '2026-09-12', '2026-09-16', '', array['Hobart', 'Freycinet', 'Cradle Mountain']::text[], 'Australia', array[]::text[], null, 100, '', '2026-07-15T09:00:00Z'),
-  ('trip_kofi_namibia', 'kofi-namibia', 'kofi', 'Namibia', 'completed', 'exact', '2026-08-05', '2026-08-14', '', array['Windhoek', 'Sossusvlei']::text[], 'Namibia', array[]::text[], null, 100, '', '2026-04-10T09:00:00Z'),
-  ('trip_nz_south_2018', 'nz-south-island-2018', 'matthew', 'New Zealand, South Island', 'completed', 'exact', '2018-02-03', '2018-02-15', '', array['Christchurch', 'Lake Tekapo', 'Queenstown', 'Milford Sound']::text[], 'New Zealand', array['Road trip', 'Hiking']::text[], 'Budget', 100, 'Trip complete', '2018-02-03T00:00:00Z'),
-  ('trip_vietnam_2019', 'vietnam-2019', 'matthew', 'Vietnam, north to south', 'completed', 'exact', '2019-09-06', '2019-09-24', '', array['Hanoi', 'Ha Long Bay', 'Hue', 'Hoi An', 'Ho Chi Minh City']::text[], 'Vietnam', array['Food', 'Rail']::text[], 'Budget', 100, 'Trip complete', '2019-09-06T00:00:00Z'),
-  ('trip_bali_2022', 'bali-lombok-2022', 'matthew', 'Bali & Lombok', 'completed', 'exact', '2022-07-08', '2022-07-18', '', array['Canggu', 'Ubud', 'Gili Air', 'Lombok']::text[], 'Indonesia', array['Beach']::text[], 'Budget', 100, 'Trip complete', '2022-07-08T00:00:00Z'),
-  ('trip_singapore_2023', 'singapore-2023', 'matthew', 'Singapore stopover', 'completed', 'exact', '2023-04-01', '2023-04-04', '', array['Chinatown', 'Tiong Bahru', 'Gardens by the Bay']::text[], 'Singapore', array['Food']::text[], 'Mid-range', 100, 'Trip complete', '2023-04-01T00:00:00Z'),
-  ('trip_fiji_2023', 'fiji-2023', 'matthew', 'Fiji', 'completed', 'exact', '2023-04-04', '2023-04-11', '', array['Nadi', 'Yasawa Islands']::text[], 'Fiji', array['Beach']::text[], 'Mid-range', 100, 'Trip complete', '2023-04-04T00:00:00Z'),
-  ('trip_korea_2024', 'south-korea-2024', 'matthew', 'South Korea', 'completed', 'exact', '2024-10-05', '2024-10-14', '', array['Seoul', 'Gyeongju', 'Busan']::text[], 'South Korea', array['Food', 'Culture']::text[], 'Mid-range', 100, 'Trip complete', '2024-10-05T00:00:00Z'),
-  ('trip_nz_north_2025', 'nz-north-island-2025', 'matthew', 'New Zealand, North Island', 'completed', 'exact', '2025-01-04', '2025-01-12', '', array['Auckland', 'Rotorua', 'Tongariro', 'Wellington']::text[], 'New Zealand', array['Hiking']::text[], 'Mid-range', 100, 'Trip complete', '2025-01-04T00:00:00Z'),
-  ('trip_srilanka_2026', 'sri-lanka-2026', 'matthew', 'Sri Lanka', 'completed', 'exact', '2026-02-07', '2026-02-21', '', array['Colombo', 'Sigiriya', 'Kandy', 'Ella', 'Mirissa']::text[], 'Sri Lanka', array['Hiking', 'Rail']::text[], 'Budget', 100, 'Trip complete', '2026-02-07T00:00:00Z')
+  ('trip_kofi_namibia', 'kofi-namibia', 'kofi', 'Namibia', 'completed', 'exact', '2026-08-05', '2026-08-14', '', array['Windhoek', 'Sossusvlei']::text[], 'Namibia', array[]::text[], null, 100, '', '2026-04-10T09:00:00Z')
 on conflict do nothing;
 
 insert into public.trip_members (trip_id, user_id, role, joined_at) values
-  ('trip_japan', 'matthew', 'owner', '2026-09-02T09:00:00Z'),
-  ('trip_japan', 'sophie', 'member', '2026-09-02T10:00:00Z'),
-  ('trip_japan', 'jordan', 'member', '2026-09-03T08:00:00Z'),
-  ('trip_tasmania', 'matthew', 'owner', '2026-10-01T09:00:00Z'),
-  ('trip_patagonia', 'matthew', 'owner', '2026-06-12T09:00:00Z'),
-  ('trip_iberia', 'matthew', 'owner', '2026-08-20T09:00:00Z'),
   ('trip_sophie_lisbon', 'sophie', 'owner', '2026-08-14T09:00:00Z'),
   ('trip_samjo_dolomites', 'samjo', 'owner', '2026-07-01T09:00:00Z'),
   ('trip_priya_seoul', 'priya', 'owner', '2026-09-20T09:00:00Z'),
@@ -79,36 +61,10 @@ insert into public.trip_members (trip_id, user_id, role, joined_at) values
   ('trip_hannah_nz', 'hannah', 'owner', '2026-11-06T09:00:00Z'),
   ('trip_rosa_peru', 'rosa', 'owner', '2026-06-01T09:00:00Z'),
   ('trip_jordan_tasmania', 'jordan', 'owner', '2026-07-15T09:00:00Z'),
-  ('trip_kofi_namibia', 'kofi', 'owner', '2026-04-10T09:00:00Z'),
-  ('trip_nz_south_2018', 'matthew', 'owner', '2017-11-01T09:00:00Z'),
-  ('trip_nz_south_2018', 'jordan', 'member', '2017-11-02T09:00:00Z'),
-  ('trip_vietnam_2019', 'matthew', 'owner', '2019-05-10T09:00:00Z'),
-  ('trip_vietnam_2019', 'sophie', 'member', '2019-05-11T09:00:00Z'),
-  ('trip_bali_2022', 'matthew', 'owner', '2022-04-20T09:00:00Z'),
-  ('trip_singapore_2023', 'matthew', 'owner', '2023-01-15T09:00:00Z'),
-  ('trip_fiji_2023', 'matthew', 'owner', '2023-01-15T09:00:00Z'),
-  ('trip_fiji_2023', 'sophie', 'member', '2023-01-16T09:00:00Z'),
-  ('trip_fiji_2023', 'rosa', 'member', '2023-01-18T09:00:00Z'),
-  ('trip_korea_2024', 'matthew', 'owner', '2024-07-01T09:00:00Z'),
-  ('trip_korea_2024', 'priya', 'member', '2024-07-02T09:00:00Z'),
-  ('trip_nz_north_2025', 'matthew', 'owner', '2024-10-20T09:00:00Z'),
-  ('trip_nz_north_2025', 'jordan', 'member', '2024-10-21T09:00:00Z'),
-  ('trip_nz_north_2025', 'dan', 'member', '2024-10-22T09:00:00Z'),
-  ('trip_srilanka_2026', 'matthew', 'owner', '2025-11-30T09:00:00Z')
+  ('trip_kofi_namibia', 'kofi', 'owner', '2026-04-10T09:00:00Z')
 on conflict do nothing;
 
 insert into public.trip_locations (id, trip_id, position, name, region, lon, lat, starts_on, ends_on) values
-  ('loc_japan_tokyo', 'trip_japan', 1, 'Tokyo', 'Japan', 139.7, 35.7, '2027-03-29', '2027-04-03'),
-  ('loc_japan_hakone', 'trip_japan', 2, 'Hakone', 'Japan', 139.1, 35.2, '2027-04-03', '2027-04-04'),
-  ('loc_japan_kyoto', 'trip_japan', 3, 'Kyoto', 'Japan', 135.8, 35, '2027-04-04', '2027-04-09'),
-  ('loc_japan_osaka', 'trip_japan', 4, 'Osaka', 'Japan', 135.5, 34.7, '2027-04-09', '2027-04-14'),
-  ('loc_tas_hobart', 'trip_tasmania', 1, 'Hobart', 'Tasmania', 147.3, -42.9, null, null),
-  ('loc_tas_cradle', 'trip_tasmania', 2, 'Cradle Mountain', 'Tasmania', 145.9, -41.7, null, null),
-  ('loc_pat_chalten', 'trip_patagonia', 1, 'El Chaltén', 'Argentina', -72.9, -49.3, null, null),
-  ('loc_pat_torres', 'trip_patagonia', 2, 'Torres del Paine', 'Chile', -73, -51, null, null),
-  ('loc_ib_lisbon', 'trip_iberia', 1, 'Lisbon', 'Portugal', -9.1, 38.7, null, null),
-  ('loc_ib_porto', 'trip_iberia', 2, 'Porto', 'Portugal', -8.6, 41.2, null, null),
-  ('loc_ib_sansebastian', 'trip_iberia', 3, 'San Sebastián', 'Spain', -2, 43.3, null, null),
   ('loc_sophie_lisbon', 'trip_sophie_lisbon', 1, 'Lisbon', 'Portugal', -9.1, 38.7, '2026-11-06', '2026-11-14'),
   ('loc_samjo_dolomites', 'trip_samjo_dolomites', 1, 'Dolomites', 'Italy', 11.8, 46.4, '2026-11-05', '2026-11-16'),
   ('loc_priya_seoul', 'trip_priya_seoul', 1, 'Seoul', 'South Korea', 127, 37.6, '2026-11-08', '2026-11-13'),
@@ -123,44 +79,6 @@ insert into public.trip_locations (id, trip_id, position, name, region, lon, lat
   ('loc_rosa_cusco', 'trip_rosa_peru', 1, 'Cusco', 'Peru', -72, -13.5, '2026-10-30', '2026-11-04'),
   ('loc_jordan_hobart', 'trip_jordan_tasmania', 1, 'Hobart', 'Tasmania', 147.3, -42.9, '2026-09-12', '2026-09-16'),
   ('loc_kofi_sossusvlei', 'trip_kofi_namibia', 1, 'Sossusvlei', 'Namibia', 15.3, -24.7, '2026-08-05', '2026-08-14')
-on conflict do nothing;
-
-insert into public.bookings (id, trip_id, kind, title, subtitle, starts_on, ends_on, when_label, source, reference, paid_by) values
-  ('bk_out', 'trip_japan', 'flight', 'Flight MEL → HND', '3 passengers', '2027-03-29', null, '29 Mar, 9:30pm', 'Airline (email)', 'QX7H2P', 'matthew'),
-  ('bk_shinjuku', 'trip_japan', 'stay', 'Shinjuku hotel', '2 rooms · 5 nights', '2027-03-29', '2027-04-03', '29 Mar – 3 Apr', 'Hotel booking site', '48213097', 'sophie'),
-  ('bk_kyoto', 'trip_japan', 'stay', 'Kyoto townhouse', 'Whole home · 5 nights', '2027-04-04', '2027-04-09', '4 – 9 Apr', 'Home rental app', 'HM-55K2', 'jordan'),
-  ('bk_jrpass', 'trip_japan', 'rail', 'Japan Rail Pass', '14 days × 3', '2027-04-03', null, 'From 3 Apr', 'Rail operator', 'JRP-0091', 'matthew'),
-  ('bk_home', 'trip_japan', 'flight', 'Flight KIX → MEL', '3 passengers', '2027-04-14', null, '14 Apr, 10:05pm', 'Airline (email)', 'QX7H2P', 'matthew')
-on conflict do nothing;
-
-insert into public.expenses (id, trip_id, description, category, spent_on, amount_cents, currency, paid_by) values
-  ('exp_flights', 'trip_japan', 'Return flights MEL ⇄ Japan', 'Getting around', '2026-10-12', 360000, 'AUD', 'matthew'),
-  ('exp_shinjuku', 'trip_japan', 'Shinjuku hotel, 5 nights', 'Stays', '2026-10-20', 300000, 'AUD', 'sophie'),
-  ('exp_kyoto', 'trip_japan', 'Kyoto townhouse, 5 nights', 'Stays', '2026-10-28', 302400, 'AUD', 'jordan'),
-  ('exp_jrpass', 'trip_japan', 'Japan Rail Passes ×3', 'Getting around', '2026-11-02', 150000, 'AUD', 'jordan'),
-  ('exp_teamlab', 'trip_japan', 'teamLab tickets ×3', 'Activities', '2026-11-04', 18600, 'AUD', 'matthew'),
-  ('exp_dinner', 'trip_japan', 'Welcome dinner deposit', 'Food', '2026-11-05', 45000, 'AUD', 'matthew')
-on conflict do nothing;
-
-insert into public.expense_splits (expense_id, user_id, amount_cents) values
-  ('exp_flights', 'matthew', 120000),
-  ('exp_flights', 'sophie', 120000),
-  ('exp_flights', 'jordan', 120000),
-  ('exp_shinjuku', 'matthew', 100000),
-  ('exp_shinjuku', 'sophie', 100000),
-  ('exp_shinjuku', 'jordan', 100000),
-  ('exp_kyoto', 'matthew', 100800),
-  ('exp_kyoto', 'sophie', 100800),
-  ('exp_kyoto', 'jordan', 100800),
-  ('exp_jrpass', 'matthew', 50000),
-  ('exp_jrpass', 'sophie', 50000),
-  ('exp_jrpass', 'jordan', 50000),
-  ('exp_teamlab', 'matthew', 6200),
-  ('exp_teamlab', 'sophie', 6200),
-  ('exp_teamlab', 'jordan', 6200),
-  ('exp_dinner', 'matthew', 15000),
-  ('exp_dinner', 'sophie', 15000),
-  ('exp_dinner', 'jordan', 15000)
 on conflict do nothing;
 
 insert into public.posts (id, author_id, kind, trip_id, trip_day, place, body, emphasis, media, review_title, review_meta, review_more_count, like_count, reply_count, created_at) values
@@ -197,78 +115,11 @@ insert into public.friend_activity (id, user_id, action, meta, created_at) value
   ('fa_rosa', 'rosa', 'finished her Peru trip', 'Review posted · 42 photos', '2026-11-08T12:00:00Z')
 on conflict do nothing;
 
-insert into public.traveller_overlaps (id, trip_id, place, starts_on, ends_on, traveller_count, group_name, pitch) values
-  ('ov_kyoto', 'trip_japan', 'Kyoto', '2027-04-03', '2027-04-07', 14, 'Kyoto, early April', 'swap tips, share a cooking class or split a day-trip driver')
-on conflict do nothing;
-
-insert into public.todos (id, trip_id, title, note, due_on, source, done) values
-  ('td_hakone', 'trip_japan', 'Book Hakone ryokan', 'Cherry blossom weekends sell out', '2026-12-01', 'manual', false),
-  ('td_passport', 'trip_japan', 'Renew passport', 'Auto-added · expires Aug 2027', '2027-01-15', 'auto', false),
-  ('td_osaka', 'trip_japan', 'Book Osaka stay', 'Shortlist shared with group', '2027-03-01', 'manual', false),
-  ('td_insurance', 'trip_japan', 'Buy travel insurance', 'Covers all 3 travellers', '2027-03-15', 'manual', false),
-  ('td_vjw', 'trip_japan', 'Complete Visit Japan Web', 'Auto-added · one week before you fly', '2027-03-22', 'auto', false),
-  ('td_esim', 'trip_japan', 'Order eSIM', 'Arrives in 2–3 days', '2027-03-26', 'manual', false)
-on conflict do nothing;
-
-insert into public.journal_entries (id, trip_id, author_id, entry_date, local_time, place, body, visibility, like_count, reply_count, created_at) values
-  ('je_sophie_nishiki', 'trip_japan', 'sophie', '2027-04-06', '12:40', 'Nishiki Market', 'Tamagoyaki on a stick. Jordan had three. No regrets.', 'group', 4, 2, '2027-04-06T03:40:00Z'),
-  ('je_jordan_inari', 'trip_japan', 'jordan', '2027-04-06', '9:15', 'Fushimi Inari', 'Somewhere around gate 4,000 I stopped counting.', 'group', 6, 1, '2027-04-06T00:15:00Z'),
-  ('je_matthew_0402', 'trip_japan', 'matthew', '2027-04-02', '20:10', 'Shimokitazawa', 'Vintage shops, then the best curry of my life.', 'group', 3, 0, '2027-04-02T11:10:00Z'),
-  ('je_matthew_0403', 'trip_japan', 'matthew', '2027-04-03', '17:30', 'Hakone', 'Onsen with a view of absolutely nothing – full fog. Still perfect.', 'group', 5, 2, '2027-04-03T08:30:00Z'),
-  ('je_sophie_0404', 'trip_japan', 'sophie', '2027-04-04', '15:00', 'Kyoto', 'Moved into the townhouse. It has a tiny garden and a cat that is not ours.', 'group', 7, 3, '2027-04-04T06:00:00Z'),
-  ('je_matthew_0405', 'trip_japan', 'matthew', '2027-04-05', '11:20', 'Arashiyama', 'Took Hannah’s advice and got to the bamboo path at 7am.', 'private', 0, 0, '2027-04-05T02:20:00Z')
-on conflict do nothing;
-
-insert into public.journal_media (id, entry_id, kind, tone) values
-  ('jm_1', 'je_sophie_nishiki', 'photo', '#6B4A2B'),
-  ('jm_2', 'je_jordan_inari', 'photo', '#5A3A47')
-on conflict do nothing;
-
-insert into public.trip_recaps (id, trip_id, template, duration_label, source_entry_count, total_entry_count, places_count, cover_tone, submitted_to_featured) values
-  ('rcp_japan', 'trip_japan', 'basic', '1:48', 18, 54, 6, '#2E4A45', false)
-on conflict do nothing;
-
-insert into public.itinerary_events (id, trip_id, stop_id, kind, date, label) values
-  ('ev_nara', 'trip_japan', 'stop_nara', 'day_trip', '2027-04-07', 'Nara day trip'),
-  ('ev_hiroshima', 'trip_japan', 'stop_hiroshima', 'day_trip', '2027-04-11', 'Hiroshima day trip')
-on conflict do nothing;
-
-insert into public.trip_stops (id, trip_id, position, place, kind, parent_stop_id, map_x, map_y, map_r, label_x, label_y) values
-  ('stop_tokyo', 'trip_japan', 1, 'Tokyo', 'overnight', null, 262, 70, 9, 244, 50),
-  ('stop_hakone', 'trip_japan', 2, 'Hakone', 'overnight', null, 205, 110, 7, 196, 134),
-  ('stop_kyoto', 'trip_japan', 3, 'Kyoto', 'overnight', null, 120, 150, 9, 104, 135),
-  ('stop_nara', 'trip_japan', 4, 'Nara', 'day_trip', 'stop_kyoto', 150, 200, 5, 160, 205),
-  ('stop_osaka', 'trip_japan', 5, 'Osaka', 'overnight', null, 95, 160, 8, 58, 184),
-  ('stop_hiroshima', 'trip_japan', 6, 'Hiroshima', 'day_trip', 'stop_osaka', 20, 215, 5, 8, 240)
-on conflict do nothing;
-
-insert into public.trip_stop_plans (id, stop_id, mode, start_date, end_date, nights_label, status, detail) values
-  ('sp_tokyo_d', 'stop_tokyo', 'dated', '2027-03-29', '2027-04-03', null, 'booked', 'Shinjuku hotel · teamLab, Tsukiji breakfast, Shimokitazawa'),
-  ('sp_hakone_d', 'stop_hakone', 'dated', '2027-04-03', '2027-04-04', null, 'hoping', 'Ryokan with private onsen – 2 options shortlisted'),
-  ('sp_kyoto_d', 'stop_kyoto', 'dated', '2027-04-04', '2027-04-09', null, 'booked', 'Townhouse rental · day trip to Nara on 7 Apr'),
-  ('sp_osaka_d', 'stop_osaka', 'dated', '2027-04-09', '2027-04-14', null, 'to_book', 'Day trip to Hiroshima & Miyajima on 11 Apr'),
-  ('sp_tokyo_f', 'stop_tokyo', 'flexible', null, null, '4–5 nights', 'booked', 'Start here – cheapest flights land at Haneda'),
-  ('sp_hakone_f', 'stop_hakone', 'flexible', null, null, '1 night', 'idea', 'Onsen stop on the way west'),
-  ('sp_kyoto_f', 'stop_kyoto', 'flexible', null, null, '4–5 nights', 'idea', 'Base for Nara day trip'),
-  ('sp_osaka_f', 'stop_osaka', 'flexible', null, null, '3–5 nights', 'idea', 'Fly home from Kansai')
-on conflict do nothing;
-
-insert into public.trip_guides (trip_id, route_title, route_body, packing_context) values
-  ('trip_japan', 'Route built from your wishlist', '7 of 9 saved places fit this trip. Reordering Hakone before Kyoto saves a backtrack on the shinkansen. Nara and Hiroshima work best as day trips.', 'Spring · cities + onsen · lots of trains')
-on conflict do nothing;
-
 insert into public.experiences (id, name, place, country, rating, price_level, media_tone) values
   ('exp_fushimi', 'Early-morning Fushimi Inari hike', 'Kyoto', 'Japan', 4.9, 0, '#3D5A52'),
   ('exp_izakaya', 'Izakaya hopping tour', 'Tokyo', 'Japan', 4.8, 2, '#6E5432'),
   ('exp_okonomiyaki', 'Okonomiyaki cooking class', 'Osaka', 'Japan', 4.7, 2, '#394B6A'),
   ('exp_ashi', 'Lake Ashi boat & ropeway', 'Hakone', 'Japan', 4.6, 1, '#5A3A47')
-on conflict do nothing;
-
-insert into public.trip_experience_suggestions (id, trip_id, experience_id, position, signal, signal_user_id, signal_count) values
-  ('tes_1', 'trip_japan', 'exp_fushimi', 1, 'friend_loved', 'priya', null),
-  ('tes_2', 'trip_japan', 'exp_izakaya', 2, 'booked_count', null, 312),
-  ('tes_3', 'trip_japan', 'exp_okonomiyaki', 3, 'friend_saved', 'dan', null),
-  ('tes_4', 'trip_japan', 'exp_ashi', 4, 'wishlist', null, null)
 on conflict do nothing;
 
 insert into public.destinations (id, name, country, docs, events, health, people, packing, fof_visited_count, spring_trip_count) values
@@ -307,39 +158,6 @@ insert into public.user_destination_links (id, user_id, destination_id, relation
   ('udl_priya_jp', 'priya', 'dest_japan', 'visited', 'Been 3 times · last trip Oct 2025'),
   ('udl_dan_jp', 'dan', 'dest_japan', 'planning', 'Planning · Osaka 10–12 Apr'),
   ('udl_hannah_jp', 'hannah', 'dest_japan', 'lived', 'Lived in Kyoto for a year')
-on conflict do nothing;
-
-insert into public.travel_documents (id, user_id, kind, issuing_country, expires_on) values
-  ('doc_matthew_passport', 'matthew', 'passport', 'Australia', '2027-08-21')
-on conflict do nothing;
-
-insert into public.trip_checklist_items (id, trip_id, user_id, category, position, status, title, body) values
-  ('tci_jp_visa', 'trip_japan', 'matthew', 'documents', 1, 'done', 'No visa needed', 'for tourist stays up to 90 days on an Australian passport.'),
-  ('tci_jp_passport', 'trip_japan', 'matthew', 'documents', 2, 'warning', 'Renew your passport.', 'It expires Aug 2027 – inside many airlines’ and countries’ 6-month rule. Apply by 15 Jan 2027.'),
-  ('tci_jp_vjw', 'trip_japan', 'matthew', 'documents', 3, 'todo', null, 'Fill in Visit Japan Web for faster arrival – a week before you fly.')
-on conflict do nothing;
-
-insert into public.trip_overlaps (id, trip_id, user_id, traveller_count, place, dates_label) values
-  ('to_jp_dan', 'trip_japan', 'dan', null, 'Osaka', '10–12 Apr'),
-  ('to_jp_kyoto', 'trip_japan', null, 14, 'Kyoto', '3–7 Apr')
-on conflict do nothing;
-
-insert into public.packing_items (id, trip_id, position, label, reason, is_packed) values
-  ('pk_jp_1', 'trip_japan', 1, 'Layers and a light rain jacket', 'Spring days are mild, nights cool', false),
-  ('pk_jp_2', 'trip_japan', 2, 'Comfortable walking shoes', 'Easy to slip off – temples and ryokan', false),
-  ('pk_jp_3', 'trip_japan', 3, 'Coin purse and some cash', 'Smaller shops and shrines prefer cash', false),
-  ('pk_jp_4', 'trip_japan', 4, 'Travel adapter (Type A)', 'Two flat pins', false),
-  ('pk_jp_5', 'trip_japan', 5, 'Small towel', 'Handy for onsen and public bathrooms', false),
-  ('pk_jp_6', 'trip_japan', 6, 'Pack light or forward luggage', 'Big bags are awkward on trains', false)
-on conflict do nothing;
-
-insert into public.trip_ideas (id, user_id, destination_id, position, reason) values
-  ('idea_vietnam', 'matthew', 'dest_vietnam', 1, 'Kofi’s going in January'),
-  ('idea_portugal', 'matthew', 'dest_portugal', 2, 'Sophie’s favourite country'),
-  ('idea_iceland', 'matthew', 'dest_iceland', 3, 'Saved from 2 recaps'),
-  ('idea_peru', 'matthew', 'dest_peru', 4, 'Rosa’s review: 4.9 / 5'),
-  ('idea_morocco', 'matthew', 'dest_morocco', 5, 'Trending with friends'),
-  ('idea_tasmania', 'matthew', 'dest_tasmania', 6, 'Close to home · long weekend')
 on conflict do nothing;
 
 insert into public.companion_suggestions (user_id, friend_id, position) values
@@ -440,24 +258,6 @@ insert into public.volunteer_opportunities (id, title, category, tone, location,
   ('vol_nepal_trails', 'Trail rebuilding with a local crew', 'Community', '#E9D79A', 'Annapurna region, Nepal', '2 weeks · good fitness needed', 'Community', 'Asking for volunteers now', 'Start a trip around it', 4, '2026-10-01T00:00:00Z')
 on conflict do nothing;
 
-insert into public.volunteer_trip_matches (id, opportunity_id, trip_id, suggested_on, fit_note, cta_label) values
-  ('vm_osaka', 'vol_osaka_cleanup', 'trip_japan', '2027-04-10', 'Runs 10 Apr, while you’re in Osaka', 'Add to 10 April'),
-  ('vm_kyoto', 'vol_kyoto_english', 'trip_japan', null, 'Evenings during your Kyoto stay', 'Add to itinerary'),
-  ('vm_nagano', 'vol_nagano_farm', 'trip_japan', null, 'Would add 3 days between Hakone and Kyoto', 'See how it fits'),
-  ('vm_nara', 'vol_nara_temple', 'trip_japan', '2027-04-07', 'Pairs with your 7 April day trip', 'Add to 7 April')
-on conflict do nothing;
-
-insert into public.trip_reviews (trip_id, user_id, short_title, rating, journal_entry_count, highlight_quote, highlight_day, cover_tone, photo_tones) values
-  ('trip_nz_south_2018', 'matthew', 'NZ South Island', 4.8, 19, 'Campervan heater died on night two. Wore every jumper I own and still rated the stars 10/10.', 3, '#2E4A45', array['#3D5A52', '#31455E', '#6E5432', '#2E4A45']::text[]),
-  ('trip_vietnam_2019', 'matthew', 'Vietnam', 5, 41, 'Third bowl of cao lầu today. I may never leave Hoi An.', 11, '#6B4A2B', array['#6E5432', '#3D5A52', '#5A3A47', '#6B4A2B']::text[]),
-  ('trip_bali_2022', 'matthew', 'Bali & Lombok', 4.5, 17, 'The ferry that broke down twice. Made four friends and learned a card game I still can’t explain.', 6, '#31455E', array['#31455E', '#2E4A45', '#6E5432', '#394B6A']::text[]),
-  ('trip_singapore_2023', 'matthew', 'Singapore', 4.4, 8, 'Ate at five hawker stalls before noon. A personal best.', 1, '#5A3A47', array['#5A3A47', '#6B4A2B', '#394B6A', '#3D5A52']::text[]),
-  ('trip_fiji_2023', 'matthew', 'Fiji', 4.7, 12, 'Snorkelled with a reef shark. Was calm about it for exactly zero seconds.', 4, '#394B6A', array['#394B6A', '#2E4A45', '#31455E', '#3D5A52']::text[]),
-  ('trip_korea_2024', 'matthew', 'South Korea', 4.8, 23, 'Ordered entirely in Korean. Was understood. Was handed the wrong dish anyway. Delicious.', 2, '#3D5A52', array['#3D5A52', '#5A3A47', '#6B4A2B', '#394B6A']::text[]),
-  ('trip_nz_north_2025', 'matthew', 'NZ North Island', 4.6, 14, 'Tongariro Crossing at 5am. Legs gone, soul restored.', 5, '#2E4A45', array['#2E4A45', '#6E5432', '#31455E', '#3D5A52']::text[]),
-  ('trip_srilanka_2026', 'matthew', 'Sri Lanka', 4.9, 33, 'Up at 3:45 for the sunrise trek. Worth it the second the clouds broke.', 7, '#6E5432', array['#6E5432', '#3D5A52', '#5A3A47', '#2E4A45']::text[])
-on conflict do nothing;
-
 insert into public.user_badges (id, user_id, name, detail, tone, earned_at) values
   ('badge_matthew_markets', 'matthew', 'Night-market regular', '14 markets logged', '#FBE9DF', '2023-04-02'),
   ('badge_matthew_summit', 'matthew', 'Summit club', '5 sunrise hikes', '#E3F0EE', '2025-01-09'),
@@ -484,14 +284,6 @@ insert into public.user_year_nights (user_id, year, nights) values
   ('matthew', 2024, 34),
   ('matthew', 2025, 41),
   ('matthew', 2026, 48)
-on conflict do nothing;
-
-insert into public.profile_notes (id, profile_user_id, author_user_id, author_name, author_role, author_initials, author_tone, met_at, trip_id, body, status, shown_on_profile, created_at) values
-  ('note_linh', 'matthew', null, 'Linh', 'homestay host', 'LN', '#F6B08E', 'Hoi An, Vietnam', 'trip_vietnam_2019', 'Matthew ate more bánh mì than any guest we have had. Please come back and bring your appetite.', 'approved', true, '2019-09-20T08:00:00Z'),
-  ('note_marta', 'matthew', null, 'Marta', 'fellow traveller', 'MV', '#C9B8E8', 'Gili Air ferry', 'trip_bali_2022', 'Best person to be stranded on a broken ferry with. Still owe you a game of cards.', 'approved', true, '2022-07-15T08:00:00Z'),
-  ('note_ruwan', 'matthew', null, 'Ruwan', 'trek guide', 'RK', '#8FC7BF', 'Ella, Sri Lanka', 'trip_srilanka_2026', 'Never complained once about the 3:45am start. Strong legs, good jokes.', 'approved', true, '2026-02-16T08:00:00Z'),
-  ('note_ben', 'matthew', null, 'Ben', 'hostel roommate', 'BH', '#E9D79A', 'Queenstown, NZ', 'trip_nz_south_2018', 'Snores like a campervan heater. Otherwise great.', 'approved', false, '2018-02-11T08:00:00Z'),
-  ('note_tomas', 'matthew', null, 'Tomás', 'fellow traveller', 'TG', '#BFD7EA', 'Hoi An, Vietnam', 'trip_vietnam_2019', 'Still thinking about that cooking class. Your knife skills need work, your appetite does not.', 'pending', false, '2026-11-15T08:00:00Z')
 on conflict do nothing;
 
 commit;

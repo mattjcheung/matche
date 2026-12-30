@@ -135,6 +135,15 @@
   color: var(--color-accent-ink);
 }
 
+.settled {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--text-14);
+  color: var(--color-ink-muted);
+}
+
 .debtText {
   font-size: var(--text-15);
 }

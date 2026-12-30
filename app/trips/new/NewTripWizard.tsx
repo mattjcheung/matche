@@ -182,23 +182,25 @@ export function NewTripWizard({ options }: { options: NewTripOptions }) {
                   ))}
                 </div>
               )}
-              <div className={styles.group}>
-                <p className={styles.groupLabel}>Ideas for you</p>
-                <div className={styles.ideas}>
-                  {options.ideas.map((idea) => (
-                    <button
-                      key={idea.name}
-                      type="button"
-                      className={styles.idea}
-                      aria-pressed={dests.includes(idea.name)}
-                      onClick={() => setDests(toggleIn(dests, idea.name))}
-                    >
-                      <span className={styles.ideaName}>{idea.name}</span>
-                      <span className={styles.ideaWhy}>{idea.why}</span>
-                    </button>
-                  ))}
+              {options.ideas.length > 0 && (
+                <div className={styles.group}>
+                  <p className={styles.groupLabel}>Ideas for you</p>
+                  <div className={styles.ideas}>
+                    {options.ideas.map((idea) => (
+                      <button
+                        key={idea.name}
+                        type="button"
+                        className={styles.idea}
+                        aria-pressed={dests.includes(idea.name)}
+                        onClick={() => setDests(toggleIn(dests, idea.name))}
+                      >
+                        <span className={styles.ideaName}>{idea.name}</span>
+                        <span className={styles.ideaWhy}>{idea.why}</span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           )}
 

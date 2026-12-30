@@ -2,8 +2,7 @@ import { daysBetween, formatMoney, MONTHS_SHORT, parseISODate } from "@/lib/form
 import type { ISODate, Trip, TripBudget } from "../types";
 import type { ChecklistStatus, Destination, ExperienceSignal, TripStopStatus } from "../types.trip";
 import { daysUntilTrip, getTripMembers, STAGE_LABEL, tripDatesLabel } from "./trips";
-import { db, me, getUser } from "../db";
-import { APP_TODAY } from "../clock";
+import { appToday, db, me, getUser } from "../db";
 
 /**
  * Queries for the trip planner screen (`/trips/[slug]`). Each returns plain,
@@ -246,7 +245,7 @@ export interface EssentialsVM {
   events: NoteVM[];
   health: NoteVM[];
   stats: Array<{ id: string; label: string; value: string; pct: number }>;
-  /** "From [N] Matche trips in spring" */
+  /** "From 42 Matche trips in spring", or empty when there's no data. */
   statsSource: string;
   overlaps: Array<{ id: string; lead: string; rest: string }>;
 }
@@ -266,7 +265,7 @@ export function getTripEssentials(trip: Trip, userId: string = me()): Essentials
     .map((c) => ({
       tier: c.tier,
       label: c.tier === myTier ? "Your style" : c.tier,
-      amount: c.daily_cents === null ? "[A$ —]" : formatMoney(c.daily_cents),
+      amount: c.daily_cents === null ? "–" : formatMoney(c.daily_cents),
       mine: c.tier === myTier,
     }));
 
@@ -284,7 +283,7 @@ export function getTripEssentials(trip: Trip, userId: string = me()): Essentials
       .filter((s) => s.destination_id === dest?.id)
       .sort((a, b) => a.position - b.position)
       .map((s) => ({ id: s.id, label: s.label, value: s.value_label, pct: s.score_pct })),
-    statsSource: `From ${dest?.spring_trip_count ?? "[N]"} Matche db().trips in spring`,
+    statsSource: dest?.spring_trip_count ? `From ${dest.spring_trip_count} Matche trips in spring` : "",
     overlaps: db().tripOverlaps
       .filter((o) => o.trip_id === trip.id)
       .map((o) =>
@@ -346,18 +345,24 @@ export function getPackingList(tripId: string): {
  */
 export function getTripCostSummary(tripId: string, userId: string = me()): { headline: string; detail: string } {
   const net = new Map<string, number>(); // >0: they owe me; <0: I owe them
-  for (const e of db().expenses.filter((x) => x.trip_id === tripId)) {
+  const expenses = db().expenses.filter((x) => x.trip_id === tripId);
+  const currency = expenses[0]?.currency;
+  for (const e of expenses) {
     for (const s of db().expenseSplits.filter((x) => x.expense_id === e.id)) {
       if (s.user_id === e.paid_by) continue;
       if (e.paid_by === userId) net.set(s.user_id, (net.get(s.user_id) ?? 0) + s.amount_cents);
       else if (s.user_id === userId) net.set(e.paid_by, (net.get(e.paid_by) ?? 0) - s.amount_cents);
     }
   }
+  for (const s of db().settlements.filter((x) => x.trip_id === tripId)) {
+    if (s.from_user_id === userId) net.set(s.to_user_id, (net.get(s.to_user_id) ?? 0) + s.amount_cents);
+    if (s.to_user_id === userId) net.set(s.from_user_id, (net.get(s.from_user_id) ?? 0) - s.amount_cents);
+  }
   const owedToMe = [...net.values()].filter((v) => v > 0).reduce((a, b) => a + b, 0);
   const iOwe = [...net.entries()].filter(([, v]) => v < 0).sort((a, b) => a[1] - b[1]);
 
-  const headline = owedToMe > 0 ? `You’re owed ${formatMoney(owedToMe)}` : iOwe.length ? "You owe the group" : "You’re all square";
-  const owes = iOwe.map(([id, v]) => `You owe ${getUser(id).short_name} ${formatMoney(-v)}`);
+  const headline = owedToMe > 0 ? `You’re owed ${formatMoney(owedToMe, currency)}` : iOwe.length ? "You owe the group" : "You’re all square";
+  const owes = iOwe.map(([id, v]) => `You owe ${getUser(id).short_name} ${formatMoney(-v, currency)}`);
   return { headline, detail: [...owes, "Open cost tracker →"].join(" · ") };
 }
 
@@ -378,8 +383,9 @@ export interface PlanStepVM {
 export interface TripReviewVM {
   rating: string;
   entries: number;
-  highlight: string;
-  highlightDay: number;
+  /** Null until there is a review with a highlight. */
+  highlight: string | null;
+  highlightDay: number | null;
   coverTone: string;
   photoTones: string[];
   nights: number | null;
@@ -398,7 +404,7 @@ export interface TripModeVM {
 }
 
 export function getTripMode(trip: Trip, userId: string = me()): TripModeVM {
-  const past = trip.stage === "completed" || (trip.end_date !== null && trip.end_date < APP_TODAY);
+  const past = trip.stage === "completed" || (trip.end_date !== null && trip.end_date < appToday());
   const members = getTripMembers(trip.id);
 
   if (past) {
@@ -411,8 +417,8 @@ export function getTripMode(trip: Trip, userId: string = me()): TripModeVM {
       review: {
         rating: r ? r.rating.toFixed(1) : "–",
         entries: r?.journal_entry_count ?? 0,
-        highlight: r?.highlight_quote ?? "No highlight picked yet – choose a favourite journal moment.",
-        highlightDay: r?.highlight_day ?? 1,
+        highlight: r?.highlight_quote ?? null,
+        highlightDay: r?.highlight_day ?? null,
         coverTone: r?.cover_tone ?? "#3D5A52",
         photoTones: r?.photo_tones ?? [],
         nights: trip.start_date && trip.end_date ? daysBetween(trip.start_date, trip.end_date) : null,

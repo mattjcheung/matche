@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Avatar, ChipToggle, Display } from "@/components";
+import { Avatar, ChipToggle, Display, RemoveButton } from "@/components";
+import { removeExpense } from "@/lib/actions";
 import type { ExpenseRowVM } from "@/lib/data/queries/costs";
 import styles from "./page.module.css";
 
@@ -39,6 +40,9 @@ export function ExpenseTable({ rows }: { rows: ExpenseRowVM[] }) {
               <th scope="col">Split</th>
               <th scope="col" className={styles.num}>Total</th>
               <th scope="col" className={styles.num}>Your share</th>
+              <th scope="col">
+                <span className="visually-hidden">Remove</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -60,12 +64,15 @@ export function ExpenseTable({ rows }: { rows: ExpenseRowVM[] }) {
                 <td className={styles.splitCell}>{e.splitLabel}</td>
                 <td className={`${styles.num} ${styles.total}`}>{e.total}</td>
                 <td className={styles.num}>{e.yourShare}</td>
+                <td className={styles.num}>
+                  <RemoveButton what={e.description} onRemove={() => removeExpense(e.id)} />
+                </td>
               </tr>
             ))}
             {visible.length === 0 && (
               <tr>
-                <td colSpan={5} className={styles.emptyRow}>
-                  No expenses match this filter.
+                <td colSpan={6} className={styles.emptyRow}>
+                  {rows.length === 0 ? "No expenses yet. Add the first one above." : "No expenses match this filter."}
                 </td>
               </tr>
             )}

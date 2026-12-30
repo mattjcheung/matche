@@ -100,6 +100,16 @@ create table public.expense_splits (
   primary key (expense_id, user_id)
 );
 
+create table public.settlements (
+  id text primary key,
+  trip_id text,
+  from_user_id text,
+  to_user_id text,
+  amount_cents bigint,
+  currency text,
+  settled_at timestamptz
+);
+
 create table public.posts (
   id text primary key,
   author_id text,
@@ -539,6 +549,9 @@ alter table public.bookings add foreign key (paid_by) references public.users (i
 alter table public.expenses add foreign key (trip_id) references public.trips (id) on update cascade on delete cascade;
 alter table public.expenses add foreign key (paid_by) references public.users (id) on update cascade on delete cascade;
 alter table public.expense_splits add foreign key (user_id) references public.users (id) on update cascade on delete cascade;
+alter table public.settlements add foreign key (trip_id) references public.trips (id) on update cascade on delete cascade;
+alter table public.settlements add foreign key (from_user_id) references public.users (id) on update cascade on delete cascade;
+alter table public.settlements add foreign key (to_user_id) references public.users (id) on update cascade on delete cascade;
 alter table public.posts add foreign key (author_id) references public.users (id) on update cascade on delete cascade;
 alter table public.posts add foreign key (trip_id) references public.trips (id) on update cascade on delete cascade;
 alter table public.post_comments add foreign key (author_id) references public.users (id) on update cascade on delete cascade;
@@ -658,7 +671,7 @@ grant execute on function public.me(), public.is_trip_member(text), public.owns_
 -- Table access for signed-in users. Some projects don't auto-grant new
 -- tables; row-level security above still decides which rows they see.
 grant usage on schema public to authenticated;
-grant select, insert, update, delete on public.users, public.friendships, public.trips, public.trip_members, public.trip_locations, public.bookings, public.expenses, public.expense_splits, public.posts, public.post_comments, public.featured_recaps, public.stories, public.friend_activity, public.traveller_overlaps, public.todos, public.journal_entries, public.journal_media, public.trip_recaps, public.itinerary_events, public.trip_stops, public.trip_stop_plans, public.trip_guides, public.experiences, public.trip_experience_suggestions, public.destinations, public.destination_notes, public.destination_stats, public.destination_costs, public.user_destination_links, public.travel_documents, public.trip_checklist_items, public.trip_overlaps, public.packing_items, public.trip_ideas, public.companion_suggestions, public.friend_highlights, public.trip_prompts, public.friend_journal_entries, public.travel_groups, public.visited_regions, public.travel_summaries, public.volunteer_opportunities, public.volunteer_trip_matches, public.trip_reviews, public.user_badges, public.user_profiles, public.user_travel_stats, public.user_year_nights, public.profile_notes to authenticated;
+grant select, insert, update, delete on public.users, public.friendships, public.trips, public.trip_members, public.trip_locations, public.bookings, public.expenses, public.expense_splits, public.settlements, public.posts, public.post_comments, public.featured_recaps, public.stories, public.friend_activity, public.traveller_overlaps, public.todos, public.journal_entries, public.journal_media, public.trip_recaps, public.itinerary_events, public.trip_stops, public.trip_stop_plans, public.trip_guides, public.experiences, public.trip_experience_suggestions, public.destinations, public.destination_notes, public.destination_stats, public.destination_costs, public.user_destination_links, public.travel_documents, public.trip_checklist_items, public.trip_overlaps, public.packing_items, public.trip_ideas, public.companion_suggestions, public.friend_highlights, public.trip_prompts, public.friend_journal_entries, public.travel_groups, public.visited_regions, public.travel_summaries, public.volunteer_opportunities, public.volunteer_trip_matches, public.trip_reviews, public.user_badges, public.user_profiles, public.user_travel_stats, public.user_year_nights, public.profile_notes to authenticated;
 
 -- Row-level security
 alter table public.users enable row level security;
@@ -686,6 +699,10 @@ alter table public.expenses enable row level security;
 create policy "Trip members manage" on public.expenses for all to authenticated using (public.is_trip_member(trip_id)) with check (public.is_trip_member(trip_id));
 alter table public.expense_splits enable row level security;
 create policy "Members manage splits" on public.expense_splits for all to authenticated using (exists (select 1 from public.expenses e where e.id = expense_id and public.is_trip_member(e.trip_id))) with check (exists (select 1 from public.expenses e where e.id = expense_id and public.is_trip_member(e.trip_id)));
+alter table public.settlements enable row level security;
+create policy "Trip members read" on public.settlements for select to authenticated using (public.is_trip_member(trip_id));
+create policy "Record payments you made or received" on public.settlements for insert to authenticated with check (public.is_trip_member(trip_id) and public.me() in (from_user_id, to_user_id));
+create policy "Undo payments you made or received" on public.settlements for delete to authenticated using (public.is_trip_member(trip_id) and public.me() in (from_user_id, to_user_id));
 alter table public.posts enable row level security;
 create policy "Posts are public to signed-in users" on public.posts for select to authenticated using (true);
 create policy "Write your own posts" on public.posts for insert to authenticated with check (author_id = public.me());

@@ -14,7 +14,8 @@ export type ID = string;
 export type ISODate = string;
 /** ISO timestamp, `YYYY-MM-DDTHH:mm:ssZ`. */
 export type ISODateTime = string;
-export type CurrencyCode = "AUD" | "USD" | "EUR" | "JPY";
+export const CURRENCIES = ["AUD", "USD", "EUR", "JPY"] as const;
+export type CurrencyCode = (typeof CURRENCIES)[number];
 
 /** A colour from the friend/category palette, stored as hex. */
 export type Tone = string;
@@ -93,7 +94,8 @@ export interface TripMember {
 // ---------------------------------------------------------------------------
 // bookings
 // ---------------------------------------------------------------------------
-export type BookingKind = "flight" | "stay" | "rail" | "activity" | "other";
+export const BOOKING_KINDS = ["flight", "stay", "rail", "activity", "other"] as const;
+export type BookingKind = (typeof BOOKING_KINDS)[number];
 export interface Booking {
   id: ID;
   trip_id: ID;
@@ -113,7 +115,8 @@ export interface Booking {
 // ---------------------------------------------------------------------------
 // expenses & expense_splits
 // ---------------------------------------------------------------------------
-export type ExpenseCategory = "Stays" | "Getting around" | "Food" | "Activities" | "Other";
+export const EXPENSE_CATEGORIES = ["Stays", "Getting around", "Food", "Activities", "Other"] as const;
+export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
 export interface Expense {
   id: ID;
   trip_id: ID;

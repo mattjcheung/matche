@@ -28,4 +28,5 @@ npm run build
 - `components/` – shared UI: `PageShell`, `SiteHeader`, `MobileShell`, `Button`, `Card`, `Avatar`, `Tag`/`ChipToggle`, `Segmented`, `StatTile`, `MediaPlaceholder`, `Icon`, typography.
 - `lib/data/` – typed mock rows shaped like database tables (`trips`, `trip_members`, `bookings`, `expenses`, `expense_splits`, `posts`, `friendships`, plus `trip_stops`, `todos`, `journal_entries`, …). Row types live in `types*.ts`.
 - `lib/data/queries/` – the only way screens read data. To move to Postgres/Supabase, reimplement these functions; screens don't change.
-- `APP_TODAY` in `lib/data/users.ts` pins "today" for the mock data – replace with the real date once data is live.
+- "Today" is the visitor's real date. Set `MATCHE_TODAY=YYYY-MM-DD` to pin it, e.g. for screenshots.
+- `lib/data/important_dates.ts` – public holidays and busy periods for the calendar (Australia, Japan, Hong Kong, China; up to the end of 2027).

@@ -1,8 +1,10 @@
 import "server-only";
 import { auth, currentUser } from "@clerk/nextjs/server";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { todayIn } from "./clock";
 import type { Seed } from "./seed";
 import { TABLES, type TableKey } from "./tables";
 import type { User } from "./types";
@@ -12,13 +14,14 @@ export type Db = { [K in TableKey]: Seed[K] };
 
 type Holder = {
   userId: string | null;
+  today: string | null;
   loaded: Partial<Record<TableKey, unknown[]>>;
   inflight: Partial<Record<TableKey, Promise<void>>>;
   view: Db | null;
 };
 
 /** Request-scoped state: each table is fetched at most once per request. */
-const holder = cache((): Holder => ({ userId: null, loaded: {}, inflight: {}, view: null }));
+const holder = cache((): Holder => ({ userId: null, today: null, loaded: {}, inflight: {}, view: null }));
 
 /**
  * Load the tables a page needs, then read them synchronously through the
@@ -32,6 +35,8 @@ export async function loadDb(tables: readonly TableKey[]): Promise<void> {
     if (!userId) redirect("/sign-in");
     h.userId = userId;
   }
+  // Vercel sets this from the visitor's location; it's absent in local dev.
+  h.today ??= todayIn((await headers()).get("x-vercel-ip-timezone"));
   const sb = createServerSupabase();
   const wanted = [...new Set<TableKey>(["users", ...tables])];
 
@@ -40,7 +45,9 @@ export async function loadDb(tables: readonly TableKey[]): Promise<void> {
       if (h.loaded[key]) return undefined;
       h.inflight[key] ??= (async () => {
         const { data, error } = await sb.from(TABLES[key]).select("*");
-        if (error) throw new Error(`Supabase: reading ${TABLES[key]} failed – ${error.message}`);
+        // Costs must keep working on databases that haven't had 0007_settlements.sql yet.
+        const notCreatedYet = key === "settlements" && (error?.code === "PGRST205" || error?.code === "42P01");
+        if (error && !notCreatedYet) throw new Error(`Supabase: reading ${TABLES[key]} failed – ${error.message}`);
         h.loaded[key] = data ?? [];
       })();
       return h.inflight[key];
@@ -84,6 +91,13 @@ export function me(): string {
   const id = holder().userId;
   if (!id) throw new Error("me() called before `await loadDb()` in this request");
   return id;
+}
+
+/** Today where the visitor is, as YYYY-MM-DD. */
+export function appToday(): string {
+  const { today } = holder();
+  if (!today) throw new Error("appToday() called before `await loadDb()` in this request");
+  return today;
 }
 
 export function findUser(id: string): User | undefined {

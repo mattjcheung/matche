@@ -17,6 +17,7 @@ export const NEEDS = {
   "costs": [
     "expenseSplits",
     "expenses",
+    "settlements",
     "tripMembers",
     "trips"
   ],
@@ -104,6 +105,7 @@ export const NEEDS = {
     "expenses",
     "experiences",
     "packingItems",
+    "settlements",
     "travelDocuments",
     "tripChecklistItems",
     "tripExperienceSuggestions",

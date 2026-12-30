@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Avatar, Button, ButtonLink, Display, Eyebrow, Icon, MediaPlaceholder, ProgressBar, SiteHeader } from "@/components";
+import type { ReactNode } from "react";
+import { Avatar, Button, ButtonLink, Display, Eyebrow, Icon, MediaPlaceholder, ProgressBar, RemoveButton, SiteHeader } from "@/components";
+import { removeBooking } from "@/lib/actions";
 import { cx } from "@/lib/cx";
 import {
   getAskFriends,
@@ -15,11 +17,13 @@ import {
   type TripModeVM,
   listTripExperiences,
 } from "@/lib/data/queries/trip-planner";
-import { getTripBySlug } from "@/lib/data/queries/trips";
+import { getTripBySlug, listTripPeople } from "@/lib/data/queries/trips";
+import { AddBooking } from "./AddBooking";
+import { EditTrip } from "./EditTrip";
 import { Itinerary } from "./Itinerary";
 import { SectionNav, type SectionNavItem } from "./SectionNav";
 import styles from "./page.module.css";
-import { loadDb } from "@/lib/data/db";
+import { loadDb, me } from "@/lib/data/db";
 import { needsFor } from "@/lib/data/queries/needs";
 
 export async function generateMetadata({ params }: PageProps<"/trips/[slug]">): Promise<Metadata> {
@@ -43,6 +47,7 @@ const REVIEW_SECTIONS: SectionNavItem[] = [
   { href: "#review", label: "Your review" },
   { href: "#route", label: "Route" },
   { href: "#bookings", label: "Bookings" },
+  { href: "/costs", label: "Costs" },
   { href: "/journal", label: "Journal" },
 ];
 
@@ -68,6 +73,13 @@ export default async function TripPage({ params }: PageProps<"/trips/[slug]">) {
   const ask = getAskFriends(trip);
   const packing = getPackingList(trip.id);
   const costs = getTripCostSummary(trip.id);
+  const costsHref = `/costs?trip=${trip.slug}`;
+  const calendarHref = `/calendar?trip=${trip.slug}`;
+  const sections = (reviewing ? REVIEW_SECTIONS : PLAN_SECTIONS).map((s) => (s.href === "/costs" ? { ...s, href: costsHref } : s));
+  // Friends can open this page too, but only people on the trip can change it.
+  const people = listTripPeople(trip.id);
+  const canEdit = people.some((p) => p.isMe);
+  const addBooking = canEdit && <AddBooking tripId={trip.id} people={people} tripStart={trip.start_date} className={styles.btn14} />;
 
   return (
     <div className={styles.page}>
@@ -87,6 +99,12 @@ export default async function TripPage({ params }: PageProps<"/trips/[slug]">) {
               <p className={styles.meta}>{header.meta}</p>
             </div>
             <div className={styles.headerActions}>
+              {trip.owner_id === me() && (
+                <EditTrip
+                  trip={{ id: trip.id, name: trip.name, places: trip.places, country: trip.country ?? "", start: trip.start_date ?? "", end: trip.end_date ?? "" }}
+                  className={styles.btn14}
+                />
+              )}
               {reviewing ? (
                 <>
                   <ButtonLink href="/journal" variant="secondary" className={styles.btn14}>
@@ -101,19 +119,19 @@ export default async function TripPage({ params }: PageProps<"/trips/[slug]">) {
                   <Button variant="secondary" className={styles.btn14}>
                     Invite to trip
                   </Button>
-                  <ButtonLink href="/calendar" className={cx(styles.btn14, styles.inkBtn)}>
+                  <ButtonLink href={calendarHref} className={cx(styles.btn14, styles.inkBtn)}>
                     Open calendar
                   </ButtonLink>
                 </>
               )}
             </div>
           </div>
-          <SectionNav items={reviewing ? REVIEW_SECTIONS : PLAN_SECTIONS} />
+          <SectionNav items={sections} />
         </div>
       </div>
 
       {reviewing && mode.review ? (
-        <ReviewMain mode={mode} bookings={bookings} />
+        <ReviewMain mode={mode} bookings={bookings} canEdit={canEdit} addBooking={addBooking} />
       ) : (
       <main className={styles.main}>
         <div className={styles.primary}>
@@ -128,12 +146,13 @@ export default async function TripPage({ params }: PageProps<"/trips/[slug]">) {
                 <h2 id="book-h" className={styles.h2}>
                   Bookings
                 </h2>
-                <p className={styles.lede}>Pulled in from confirmation emails and connected accounts. Matche never takes payment.</p>
+                <p className={styles.lede}>Flights, stays and anything else you’ve booked. Matche never takes payment.</p>
               </div>
-              <Button variant="secondary" className={styles.btn14}>
-                + Add manually
-              </Button>
+              {addBooking}
             </div>
+            {bookings.length === 0 ? (
+              <p className={styles.emptyNote}>No bookings yet.</p>
+            ) : (
             <div className={styles.tableBox} role="region" aria-labelledby="book-h" tabIndex={0}>
               <table className={styles.table}>
                 <thead>
@@ -143,6 +162,11 @@ export default async function TripPage({ params }: PageProps<"/trips/[slug]">) {
                     <th scope="col">Booked via</th>
                     <th scope="col">Ref</th>
                     <th scope="col">Paid by</th>
+                    {canEdit && (
+                      <th scope="col">
+                        <span className="visually-hidden">Remove</span>
+                      </th>
+                    )}
                   </tr>
                 </thead>
                 <tbody>
@@ -157,11 +181,17 @@ export default async function TripPage({ params }: PageProps<"/trips/[slug]">) {
                       <td>{b.via}</td>
                       <td className={styles.ref}>{b.ref}</td>
                       <td>{b.paidBy}</td>
+                      {canEdit && (
+                        <td>
+                          <RemoveButton what={b.what} onRemove={removeBooking.bind(null, b.id)} />
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
+            )}
           </section>
 
           {/* ---------------- Experience bank ---------------- */}
@@ -213,7 +243,7 @@ export default async function TripPage({ params }: PageProps<"/trips/[slug]">) {
                     </p>
                   </div>
                 ))}
-                <Link href="/calendar" className={styles.essLink}>
+                <Link href={calendarHref} className={styles.essLink}>
                   Deadlines added to calendar →
                 </Link>
               </article>
@@ -229,7 +259,7 @@ export default async function TripPage({ params }: PageProps<"/trips/[slug]">) {
                   ))}
                 </div>
                 <p className={cx(styles.essText, styles.ink2)}>Meals, transport and entry fees by city, from traveller-logged spending. Feeds your trip budget.</p>
-                <Link href="/costs" className={styles.essLink}>
+                <Link href={costsHref} className={styles.essLink}>
                   Set a trip budget →
                 </Link>
               </article>
@@ -254,7 +284,7 @@ export default async function TripPage({ params }: PageProps<"/trips/[slug]">) {
                     <ProgressBar value={s.pct} label={`${s.label}: ${s.value}`} />
                   </div>
                 ))}
-                <p className={styles.statSource}>{essentials.statsSource}</p>
+                {essentials.statsSource && <p className={styles.statSource}>{essentials.statsSource}</p>}
               </article>
 
               <article className={cx(styles.ess, styles.essWarn)}>
@@ -345,7 +375,7 @@ export default async function TripPage({ params }: PageProps<"/trips/[slug]">) {
             </Button>
           </section>
 
-          <Link href="/costs" className={styles.costCard}>
+          <Link href={costsHref} className={styles.costCard}>
             <p className={styles.costCardLabel}>Group costs</p>
             <p className={styles.costCardHeadline}>{costs.headline}</p>
             <p className={styles.costCardDetail}>{costs.detail}</p>
@@ -424,7 +454,14 @@ function ModePanel({ mode }: { mode: TripModeVM }) {
 
 /* ------------------------------------------------------------------ Reviewing a past trip */
 
-function ReviewMain({ mode, bookings }: { mode: TripModeVM; bookings: ReturnType<typeof listTripBookings> }) {
+interface ReviewMainProps {
+  mode: TripModeVM;
+  bookings: ReturnType<typeof listTripBookings>;
+  canEdit: boolean;
+  addBooking: ReactNode;
+}
+
+function ReviewMain({ mode, bookings, canEdit, addBooking }: ReviewMainProps) {
   const r = mode.review!;
   const stars = Math.round(Number(r.rating)) || 0;
   return (
@@ -432,8 +469,14 @@ function ReviewMain({ mode, bookings }: { mode: TripModeVM; bookings: ReturnType
       <div className={styles.primary}>
         <section id="review" aria-labelledby="review-h" className={cx(styles.section, styles.reviewHero)}>
           <div className={styles.reviewCover} style={{ background: r.coverTone }}>
-            <p className={styles.reviewQuote}>“{r.highlight}”</p>
-            <p className={styles.reviewQuoteMeta}>From your journal · Day {r.highlightDay}</p>
+            {r.highlight ? (
+              <>
+                <p className={styles.reviewQuote}>“{r.highlight}”</p>
+                <p className={styles.reviewQuoteMeta}>From your journal · Day {r.highlightDay}</p>
+              </>
+            ) : (
+              <p className={styles.reviewQuoteMeta}>No highlight picked yet</p>
+            )}
           </div>
           <div className={styles.reviewBody}>
             <div>
@@ -499,14 +542,17 @@ function ReviewMain({ mode, bookings }: { mode: TripModeVM; bookings: ReturnType
         </section>
 
         <section id="bookings" aria-labelledby="book-h" className={styles.section}>
-          <div>
-            <h2 id="book-h" className={styles.h2}>
-              Bookings
-            </h2>
-            <p className={styles.lede}>What you booked, for next time.</p>
+          <div className={styles.sectionHead}>
+            <div>
+              <h2 id="book-h" className={styles.h2}>
+                Bookings
+              </h2>
+              <p className={styles.lede}>What you booked, for next time.</p>
+            </div>
+            {addBooking}
           </div>
           {bookings.length === 0 ? (
-            <p className={styles.emptyNote}>No bookings were synced for this trip.</p>
+            <p className={styles.emptyNote}>No bookings on this trip yet.</p>
           ) : (
             <ul className={styles.routeList}>
               {bookings.map((b) => (
@@ -515,6 +561,7 @@ function ReviewMain({ mode, bookings }: { mode: TripModeVM; bookings: ReturnType
                   <span className={styles.sub}>
                     {b.when} · {b.via}
                   </span>
+                  {canEdit && <RemoveButton what={b.what} onRemove={removeBooking.bind(null, b.id)} />}
                 </li>
               ))}
             </ul>

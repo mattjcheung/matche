@@ -3,12 +3,6 @@ import type { User } from "./types";
 /** The signed-in user. Replace with the auth session once there is one. */
 export const CURRENT_USER_ID = "matthew";
 
-/**
- * Fixed "today" so mock data reads consistently (e.g. "in 140 days").
- * Swap for `new Date()` when data is live.
- */
-export const APP_TODAY = "2026-11-09";
-
 export const users: User[] = [
   { id: "matthew", name: "Matthew Cheung", short_name: "Matthew", initials: "MC", tone: "#0B5F5B", tone_fg: "#FFFFFF", home_city: "Melbourne", home_country: "Australia", home_lon: 145, home_lat: -37.8 },
   { id: "sophie", name: "Sophie Lam", short_name: "Sophie", initials: "SL", tone: "#8FC7BF", home_city: "Melbourne", home_country: "Australia", home_lon: 145, home_lat: -37.8 },

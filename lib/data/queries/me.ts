@@ -1,8 +1,7 @@
 import { daysBetween, MONTHS_SHORT, parseISODate } from "@/lib/format";
 import type { Trip, User } from "../types";
 import type { ProfileNote, UserBadge, UserProfile, UserTravelStats, UserYearNights } from "../types.profile";
-import { db, me, getUser } from "../db";
-import { APP_TODAY } from "../clock";
+import { appToday, db, me, getUser } from "../db";
 
 /**
  * Profile (`/me`) queries. Each maps to a future SQL query, e.g.
@@ -205,5 +204,5 @@ export function listPendingNotes(userId: string = me()): PendingNoteView[] {
 
 /** Calendar year of the app's "today", used to highlight the current year. */
 export function currentYear(): number {
-  return parseISODate(APP_TODAY).getUTCFullYear();
+  return parseISODate(appToday()).getUTCFullYear();
 }

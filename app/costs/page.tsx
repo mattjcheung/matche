@@ -1,21 +1,23 @@
 import type { Metadata } from "next";
-import { Button, Card, Display, Eyebrow, Muted, PageShell, StatTile } from "@/components";
+import { Card, Display, Eyebrow, Muted, PageShell, StatTile } from "@/components";
 import { getCostSummary } from "@/lib/data/queries/costs";
-import { getActiveTrip } from "@/lib/data/queries/trips";
+import { getActiveTrip, listTripPeople } from "@/lib/data/queries/trips";
+import { AddExpense } from "./AddExpense";
 import { ExpenseTable } from "./ExpenseTable";
 import { SettleUp } from "./SettleUp";
 import styles from "./page.module.css";
 import { loadDb } from "@/lib/data/db";
 import { needsFor } from "@/lib/data/queries/needs";
+import { formatMoney } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Cost tracker" };
 
 /** Bar colours for "Where the money went", in category order. */
 const CATEGORY_COLORS = ["var(--color-primary)", "var(--color-primary-mid)", "var(--color-accent)", "var(--color-ink)", "var(--color-ink-placeholder)"];
 
-export default async function CostsPage() {
+export default async function CostsPage({ searchParams }: PageProps<"/costs">) {
   await loadDb(needsFor("costs", "trips"));
-  const trip = getActiveTrip();
+  const trip = getActiveTrip((await searchParams).trip, { undated: true });
   const c = getCostSummary(trip.id);
 
   return (
@@ -30,14 +32,14 @@ export default async function CostsPage() {
             Matche never moves money. Log who paid for what, see who owes whom, then settle up however you like and mark it done.
           </Muted>
         </div>
-        <Button size="lg">+ Add expense</Button>
+        <AddExpense tripId={trip.id} people={listTripPeople(trip.id)} currency={c.currency} currencyLocked={c.expenseCount > 0 || c.settlements.length > 0} />
       </div>
 
       <section aria-label="Summary" className={styles.summary}>
-        <StatTile labelFirst tone="primary" size="lg" label="Owed to you" value={c.owedToYou?.total ?? "A$0"} note={c.owedToYou ? `from ${c.owedToYou.from}` : "All square"} />
-        <StatTile labelFirst tone="accent" size="lg" label="You owe" value={c.youOwe?.total ?? "A$0"} note={c.youOwe ? `to ${c.youOwe.to}` : "All square"} />
-        <StatTile labelFirst size="lg" label="Group spend so far" value={c.groupSpend} note={`${c.expenseCount} expenses · split ${c.splitWays} ways`} />
-        <StatTile labelFirst size="lg" label="Your share vs budget" value={c.yourShare} note="of [A$ budget] · on-trip estimate from living costs" />
+        <StatTile labelFirst tone="primary" size="lg" label="Owed to you" value={c.owedToYou?.total ?? formatMoney(0, c.currency)} note={c.owedToYou ? `from ${c.owedToYou.from}` : "All square"} />
+        <StatTile labelFirst tone="accent" size="lg" label="You owe" value={c.youOwe?.total ?? formatMoney(0, c.currency)} note={c.youOwe ? `to ${c.youOwe.to}` : "All square"} />
+        <StatTile labelFirst size="lg" label="Group spend so far" value={c.groupSpend} note={`${c.expenseCount} expense${c.expenseCount === 1 ? "" : "s"} · ${c.splitWays === 1 ? "just you" : `${c.splitWays} people`}`} />
+        <StatTile labelFirst size="lg" label="Your share" value={c.yourShare} note="of the group spend" />
       </section>
 
       <div className={styles.split}>
@@ -46,7 +48,7 @@ export default async function CostsPage() {
         </section>
 
         <aside className={styles.secondary}>
-          <SettleUp debts={c.debts} />
+          <SettleUp tripId={trip.id} currency={c.currency} debts={c.debts} settlements={c.settlements} />
 
           <Card as="section" aria-labelledby="net-h" padding="lg" gap={14}>
             <h2 id="net-h" className={styles.smallHeading}>

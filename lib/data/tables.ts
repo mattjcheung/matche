@@ -15,6 +15,7 @@ export const TABLES = {
   bookings: "bookings",
   expenses: "expenses",
   expenseSplits: "expense_splits",
+  settlements: "settlements",
   posts: "posts",
   postComments: "post_comments",
   featuredRecaps: "featured_recaps",

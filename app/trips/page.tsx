@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { AvatarStack, Button, ButtonLink, Card, Display, Eyebrow, Icon, Muted, PageShell, ProgressBar, StatTile, Tag } from "@/components";
 import { getCurrentUserName } from "@/lib/data/queries/trips";
 import {
@@ -156,21 +157,38 @@ export default async function TripsDashboardPage() {
         title="Past trips"
         description="Look back, rate what worked, and turn the best bits into a recap."
         trips={groups.past}
-        empty="Your finished trips will land here."
+        empty="Your finished trips will land here. Been somewhere already? Add it."
+        action={
+          <ButtonLink href="/trips/add-past" variant="secondary" icon={<Icon name="plus" size={18} strokeWidth={2} />}>
+            Add a past trip
+          </ButtonLink>
+        }
       />
     </PageShell>
   );
 }
 
-function TripGroup({ id, title, description, trips, empty }: { id: string; title: string; description: string; trips: DashboardTripVM[]; empty: string }) {
+interface TripGroupProps {
+  id: string;
+  title: string;
+  description: string;
+  trips: DashboardTripVM[];
+  empty: string;
+  action?: ReactNode;
+}
+
+function TripGroup({ id, title, description, trips, empty, action }: TripGroupProps) {
   return (
     <section id={id} aria-labelledby={`${id}-h`} className={styles.group}>
-      <div className={styles.groupHead}>
-        <Display as="h2" size="md" id={`${id}-h`}>
-          {title}
-          <span className={styles.groupCount}>{trips.length}</span>
-        </Display>
-        <Muted size={15}>{description}</Muted>
+      <div className={styles.groupTop}>
+        <div className={styles.groupHead}>
+          <Display as="h2" size="md" id={`${id}-h`}>
+            {title}
+            <span className={styles.groupCount}>{trips.length}</span>
+          </Display>
+          <Muted size={15}>{description}</Muted>
+        </div>
+        {action}
       </div>
       {trips.length === 0 ? (
         <Card dashed className={styles.empty}>

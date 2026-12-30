@@ -219,6 +219,14 @@
   scroll-margin-top: 72px;
 }
 
+.groupTop {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-5) var(--space-9);
+}
+
 .groupHead {
   display: flex;
   flex-direction: column;

@@ -2,8 +2,7 @@ import { daysBetween, formatDate, formatDateRange, MONTHS_LONG, parseISODate } f
 import type { ISODate, Trip, User } from "../types";
 import type { FriendHighlight, TripLocation, TripPromptTone } from "../types.social";
 import { getNextTrip } from "./trips";
-import { db, me, getUser } from "../db";
-import { APP_TODAY } from "../clock";
+import { appToday, db, me, getUser } from "../db";
 
 /**
  * Friends queries. Each maps to a future SQL query over `friendships`,
@@ -57,16 +56,16 @@ export function tripRegions(trip: Trip): string[] {
   return [...new Set(regions)];
 }
 
-function isUnderway(t: Trip, today: ISODate = APP_TODAY): boolean {
+function isUnderway(t: Trip, today: ISODate = appToday()): boolean {
   return !!t.start_date && !!t.end_date && t.start_date <= today && today <= t.end_date;
 }
 
-function isFinished(t: Trip, today: ISODate = APP_TODAY): boolean {
+function isFinished(t: Trip, today: ISODate = appToday()): boolean {
   return t.stage === "completed" || (!!t.end_date && t.end_date < today);
 }
 
 /** Trips still ahead (not under way, not finished). */
-export function isUpcoming(t: Trip, today: ISODate = APP_TODAY): boolean {
+export function isUpcoming(t: Trip, today: ISODate = appToday()): boolean {
   return !isUnderway(t, today) && !isFinished(t, today);
 }
 
@@ -83,13 +82,13 @@ export function getCurrentTrip(userId: string): CurrentTrip | null {
   if (!trip || !trip.start_date || !trip.end_date) return null;
   const locs = listTripLocations(trip.id);
   const location =
-    locs.find((l) => l.starts_on && l.ends_on && l.starts_on <= APP_TODAY && APP_TODAY <= l.ends_on) ??
+    locs.find((l) => l.starts_on && l.ends_on && l.starts_on <= appToday() && appToday() <= l.ends_on) ??
     locs[0] ??
     null;
   return {
     trip,
     location,
-    day: daysBetween(trip.start_date, APP_TODAY) + 1,
+    day: daysBetween(trip.start_date, appToday()) + 1,
     totalDays: daysBetween(trip.start_date, trip.end_date) + 1,
   };
 }
@@ -124,14 +123,14 @@ export function compactDateRange(start: ISODate, end: ISODate): string {
 /** "Got back yesterday · 12 days", "September · 5 days". */
 function completedLabel(t: Trip): string {
   if (!t.end_date) return t.when_label;
-  const ago = daysBetween(t.end_date, APP_TODAY);
+  const ago = daysBetween(t.end_date, appToday());
   const end = parseISODate(t.end_date);
   const when =
     ago <= 1
       ? "Got back yesterday"
       : ago < 7
         ? `Got back ${ago} days ago`
-        : end.getUTCFullYear() === parseISODate(APP_TODAY).getUTCFullYear()
+        : end.getUTCFullYear() === parseISODate(appToday()).getUTCFullYear()
           ? MONTHS_LONG[end.getUTCMonth()]
           : `${MONTHS_LONG[end.getUTCMonth()]} ${end.getUTCFullYear()}`;
   const days = tripLength(t);
@@ -140,7 +139,7 @@ function completedLabel(t: Trip): string {
 
 /** Days since a finished trip ended, or null. */
 export function daysSinceReturn(t: Trip): number | null {
-  return isFinished(t) && t.end_date ? daysBetween(t.end_date, APP_TODAY) : null;
+  return isFinished(t) && t.end_date ? daysBetween(t.end_date, appToday()) : null;
 }
 
 interface PersonView {

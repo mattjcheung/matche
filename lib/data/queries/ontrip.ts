@@ -1,8 +1,7 @@
 import { daysBetween, formatDateRange, isISODate, MONTHS_LONG, MONTHS_SHORT, parseISODate, WEEKDAYS_SHORT } from "@/lib/format";
 import type { Todo } from "../types.ontrip";
 import { getTripById, getTripMembers } from "./trips";
-import { db, me, getUser } from "../db";
-import { APP_TODAY } from "../clock";
+import { appToday, db, me, getUser } from "../db";
 
 /* ------------------------------------------------------------------------ */
 /* To-dos                                                                    */
@@ -14,11 +13,13 @@ export function listTodos(tripId: string): Todo[] {
 
 /** Open to-dos due within `days` of today. */
 export function countTodosDueSoon(tripId: string, days = 120): number {
-  return listTodos(tripId).filter((t) => !t.done && daysBetween(APP_TODAY, t.due_on) <= days).length;
+  return listTodos(tripId).filter((t) => !t.done && daysBetween(appToday(), t.due_on) <= days).length;
 }
 
-export function listTodoVMs(tripId: string, limit = 5) {
-  return listTodos(tripId)
+export function listTodoVMs(tripIds: string[], limit = 5) {
+  return tripIds
+    .flatMap(listTodos)
+    .sort((a, b) => (a.due_on < b.due_on ? -1 : 1))
     .slice(0, limit)
     .map((t) => {
       const d = parseISODate(t.due_on);

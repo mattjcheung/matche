@@ -25,6 +25,26 @@ const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?(\.\d+)?Z$/;
 const userIds = new Set(seed.users.map((u) => u.id));
 const tripIds = new Set(seed.trips.map((t) => t.id));
 
+/**
+ * The demo owner's own trips are only here so column types can be inferred.
+ * They stay out of seed.sql (and 0006 removes them from existing databases) so
+ * the account starts empty.
+ */
+const ownerTripIds = new Set(seed.trips.filter((t) => t.owner_id === DEMO_OWNER_ID).map((t) => t.id));
+const onOwnerTrip = (rows: ReadonlyArray<{ id: string; trip_id: string }>) => new Set(rows.filter((r) => ownerTripIds.has(r.trip_id)).map((r) => r.id));
+const unseeded: Record<string, Set<string>> = {
+  trip_id: ownerTripIds,
+  expense_id: onOwnerTrip(seed.expenses),
+  stop_id: onOwnerTrip(seed.tripStops),
+  entry_id: onOwnerTrip(seed.journalEntries),
+};
+
+function seedRows(key: TableKey, rows: Row[]): Row[] {
+  if (key === "tripIdeas" || key === "travelDocuments") return [];
+  if (key === "trips") return rows.filter((r) => !ownerTripIds.has(r.id as string));
+  return rows.filter((r) => !Object.entries(unseeded).some(([col, ids]) => ids.has(r[col] as string)));
+}
+
 /* ------------------------------------------------------------------ types */
 
 function inferType(values: unknown[]): ColType {
@@ -138,6 +158,11 @@ function policiesFor(key: TableKey, table: string, cols: string[]): string[] {
     case "expenseSplits":
       all("Members manage splits", "exists (select 1 from public.expenses e where e.id = expense_id and public.is_trip_member(e.trip_id))");
       return p;
+    case "settlements":
+      sel("Trip members read", "public.is_trip_member(trip_id)");
+      p.push(`create policy "Record payments you made or received" on public.settlements for insert to authenticated with check (public.is_trip_member(trip_id) and public.me() in (from_user_id, to_user_id));`);
+      p.push(`create policy "Undo payments you made or received" on public.settlements for delete to authenticated using (public.is_trip_member(trip_id) and public.me() in (from_user_id, to_user_id));`);
+      return p;
     case "tripStopPlans":
       all("Members manage stop plans", "exists (select 1 from public.trip_stops s where s.id = stop_id and public.is_trip_member(s.trip_id))");
       return p;
@@ -223,8 +248,9 @@ for (const key of order) {
   rls.push(`alter table public.${table} enable row level security;`);
   rls.push(...policiesFor(key, table, names));
 
-  if (rows.length) {
-    const values = rows.map((r) => `  (${cols.map((c) => lit(r[c.name], c.type)).join(", ")})`).join(",\n");
+  const seeded = seedRows(key, rows);
+  if (seeded.length) {
+    const values = seeded.map((r) => `  (${cols.map((c) => lit(r[c.name], c.type)).join(", ")})`).join(",\n");
     seedSql.push(`insert into public.${table} (${names.join(", ")}) values\n${values}\non conflict do nothing;\n`);
   }
 }

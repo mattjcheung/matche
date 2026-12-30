@@ -17,6 +17,7 @@ import { friendJournalEntries } from "./journal_entries_friends";
 import { pastTripMembers, pastTrips } from "./past_trips";
 import { postComments, posts } from "./posts";
 import { profileNotes } from "./profile_notes";
+import { settlements } from "./settlements";
 import type { TableKey } from "./tables";
 import { todos } from "./todos";
 import { travelGroups } from "./travel_groups";
@@ -43,6 +44,7 @@ export const seed = {
   bookings,
   expenses,
   expenseSplits,
+  settlements,
   posts,
   postComments,
   featuredRecaps,

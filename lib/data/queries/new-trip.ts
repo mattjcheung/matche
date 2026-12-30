@@ -1,8 +1,7 @@
 import { MONTHS_SHORT, parseISODate } from "@/lib/format";
 import type { TripBudget } from "../types";
-import { db, me, getUser } from "../db";
+import { appToday, db, me, getUser } from "../db";
 import { TRIP_BUDGETS, TRIP_LENGTHS, TRIP_STYLES } from "../trip_ideas";
-import { APP_TODAY } from "../clock";
 
 /**
  * Queries for the Start-a-trip wizard (`/trips/new`). Everything is returned
@@ -70,7 +69,7 @@ export function getNewTripOptions(userId: string = me()): NewTripOptions {
       db().destinations.map((d) => [d.name, { docs: d.docs, events: d.events, health: d.health, people: d.people, pack: d.packing }]),
     ),
     domestic: db().destinations.filter((d) => d.country === homeCountry).map((d) => d.name),
-    months: nextTwelveMonths(APP_TODAY),
+    months: nextTwelveMonths(appToday()),
     lengths: [...TRIP_LENGTHS],
     friends: db().companionSuggestions
       .filter((c) => c.user_id === userId)

@@ -1,5 +1,5 @@
 import { formatDayMonth, formatMoney } from "@/lib/format";
-import type { CurrencyCode, ExpenseCategory } from "../types";
+import { EXPENSE_CATEGORIES, type CurrencyCode, type ExpenseCategory } from "../types";
 import { getTripMembers } from "./trips";
 import { db, me, getUser } from "../db";
 
@@ -30,6 +30,14 @@ export interface PairwiseDebt {
   label: string;
 }
 
+export interface SettlementVM {
+  id: string;
+  /** "Sophie paid you A$40 · 3 Jan". */
+  text: string;
+  /** You paid or received it, so you can undo it. */
+  mine: boolean;
+}
+
 export interface CostSummaryVM {
   currency: CurrencyCode;
   expenses: ExpenseRowVM[];
@@ -40,15 +48,16 @@ export interface CostSummaryVM {
   splitWays: number;
   yourShare: string;
   debts: PairwiseDebt[];
+  settlements: SettlementVM[];
   balances: Array<{ id: string; name: string; label: string; net_cents: number; pct: number }>;
   categories: Array<{ name: ExpenseCategory; total: string; pct: number }>;
 }
 
-const CATEGORY_ORDER: ExpenseCategory[] = ["Stays", "Getting around", "Food", "Activities", "Other"];
 
 export function getCostSummary(tripId: string, viewer: string = me()): CostSummaryVM {
   const rows = db().expenses.filter((e) => e.trip_id === tripId).sort((a, b) => (a.spent_on < b.spent_on ? -1 : 1));
-  const currency = rows[0]?.currency ?? "AUD";
+  const settled = db().settlements.filter((s) => s.trip_id === tripId).sort((a, b) => (a.settled_at < b.settled_at ? 1 : -1));
+  const currency = rows[0]?.currency ?? settled[0]?.currency ?? "AUD";
   const members = getTripMembers(tripId);
   const splitsFor = (id: string) => db().expenseSplits.filter((s) => s.expense_id === id);
   const fmt = (c: number, signed = false) => formatMoney(c, currency, { signed });
@@ -69,6 +78,14 @@ export function getCostSummary(tripId: string, viewer: string = me()): CostSumma
       if (s.user_id !== e.paid_by) addOwe(s.user_id, e.paid_by, s.amount_cents);
     }
   }
+
+  // Paying someone back cancels that much of what you owed them.
+  for (const s of settled) {
+    net[s.from_user_id] = (net[s.from_user_id] ?? 0) + s.amount_cents;
+    net[s.to_user_id] = (net[s.to_user_id] ?? 0) - s.amount_cents;
+    addOwe(s.to_user_id, s.from_user_id, s.amount_cents);
+  }
+  const nameOf = (id: string, me: string) => (id === viewer ? me : getUser(id).short_name);
 
   const debts: PairwiseDebt[] = members
     .filter((m) => m.id !== viewer)
@@ -100,14 +117,16 @@ export function getCostSummary(tripId: string, viewer: string = me()): CostSumma
       const payer = getUser(e.paid_by);
       const splits = splitsFor(e.id);
       const mine = splits.find((s) => s.user_id === viewer);
-      const equal = splits.every((s) => s.amount_cents === splits[0]?.amount_cents);
+      // An equal split can differ by a cent when the total doesn't divide evenly.
+      const shares = splits.map((s) => s.amount_cents);
+      const equal = Math.max(...shares) - Math.min(...shares) <= 1;
       return {
         id: e.id,
         description: e.description,
         category: e.category,
         date: formatDayMonth(e.spent_on),
         payer: { id: payer.id, name: payer.id === viewer ? "You" : payer.short_name, initials: payer.initials, tone: payer.id === viewer ? "var(--color-accent-bright)" : payer.tone },
-        splitLabel: equal ? `Equally, ${splits.length} ways` : `Custom, ${splits.length} people`,
+        splitLabel: splits.length === 1 ? "Not split" : equal ? `Equally, ${splits.length} ways` : `Custom, ${splits.length} people`,
         total: fmt(e.amount_cents),
         yourShare: mine ? fmt(mine.amount_cents) : "–",
         paidByMe: e.paid_by === viewer,
@@ -123,6 +142,11 @@ export function getCostSummary(tripId: string, viewer: string = me()): CostSumma
     splitWays: members.length,
     yourShare: fmt(myShare),
     debts,
+    settlements: settled.map((s) => ({
+      id: s.id,
+      text: `${nameOf(s.from_user_id, "You")} paid ${nameOf(s.to_user_id, "you")} ${fmt(s.amount_cents)} · ${formatDayMonth(s.settled_at.slice(0, 10))}`,
+      mine: s.from_user_id === viewer || s.to_user_id === viewer,
+    })),
     balances: members.map((m) => ({
       id: m.id,
       name: m.id === viewer ? "You" : m.short_name,
@@ -130,7 +154,7 @@ export function getCostSummary(tripId: string, viewer: string = me()): CostSumma
       label: fmt(net[m.id], true),
       pct: Math.round((Math.abs(net[m.id]) / maxAbs) * 100),
     })),
-    categories: CATEGORY_ORDER.filter((c) => byCat.has(c))
+    categories: EXPENSE_CATEGORIES.filter((c) => byCat.has(c))
       .map((c) => ({ name: c, total: fmt(byCat.get(c)!), pct: Math.round((byCat.get(c)! / total) * 100), cents: byCat.get(c)! }))
       .sort((a, b) => b.cents - a.cents)
       .map(({ name, total: t, pct }) => ({ name, total: t, pct })),
