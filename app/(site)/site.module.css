@@ -233,7 +233,7 @@
 .cta {
   max-width: var(--page-max);
   margin: 0 auto;
-  padding: clamp(48px, 7vw, 96px) var(--page-gutter);
+  padding: clamp(24px, 2vw, 28px) var(--page-gutter) clamp(48px, 7vw, 96px);
   display: grid;
   grid-template-columns: 1fr 1.1fr;
   align-items: center;

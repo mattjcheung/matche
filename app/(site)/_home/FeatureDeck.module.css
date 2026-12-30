@@ -1,6 +1,7 @@
-/* Sits closer to the band above than ordinary sections do. */
+/* Sits closer to its neighbours than ordinary sections do. */
 .section.section {
   padding-top: clamp(40px, 5vw, 72px);
+  padding-bottom: clamp(24px, 2.5vw, 32px);
 }
 
 .deck {
