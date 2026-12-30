@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import type { SceneArt } from "./photos";
+
+export type SceneArt = "peaks" | "coast" | "dunes" | "city" | "forest" | "island" | "temple" | "aurora";
 
 interface Art {
   sky: readonly [string, string];
